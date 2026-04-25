@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriIntern Portal</title>
+<script src="learning_engine.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal: #1D9E75; --teal-light: #E1F5EE; --teal-mid: #5DCAA5;
+    --peach: #F5C4B3; --coral: #D85A30; --coral-light: #FAECE7;
+    --amber: #EF9F27; --amber-light: #FAEEDA;
+    --blue: #378ADD; --blue-light: #E6F1FB;
+    --purple: #7F77DD; --purple-light: #EEEDFE;
+    --text: #2C2C2A; --text-muted: #5F5E5A; --bg: #f8faf9; --white: #fff;
+    --radius: 16px; --radius-sm: 10px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --shadow-hover: 0 8px 30px rgba(0,0,0,0.13);
+  }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ===== LOGIN PAGE ===== */
+  .login-bg {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e1f5ee 0%, #faeeda 50%, #faece7 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    background: var(--white); border-radius: 28px; box-shadow: var(--shadow-hover);
+    width: 100%; max-width: 420px; padding: 48px 40px; text-align: center;
+  }
+  .login-logo { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 700; color: var(--teal); margin-bottom: 4px; }
+  .login-logo span { color: var(--coral); }
+  .login-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 36px; }
+  .avatar-group { display: flex; justify-content: center; margin-bottom: 28px; gap: -8px; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--teal-light); border: 3px solid white; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-left: -8px; }
+  .form-group { text-align: left; margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 12px 16px; border: 1.5px solid #e0e0e0; border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif; font-size: 14px; background: var(--bg);
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+  .btn-login {
+    width: 100%; padding: 14px; background: linear-gradient(135deg, var(--teal), #0F6E56);
+    color: white; border: none; border-radius: var(--radius-sm); font-family: 'Poppins', sans-serif;
+    font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(29,158,117,0.35); }
+  .login-note { font-size: 12px; color: var(--text-muted); margin-top: 16px; }
+  .hospital-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--teal-light); color: var(--teal); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 24px; }
+
+  /* ===== LAYOUT ===== */
+  .app-layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 240px; background: var(--white); border-right: 1.5px solid #eee;
+    padding: 24px 0; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100;
+  }
+  .sidebar-logo { padding: 0 24px 24px; font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; color: var(--teal); border-bottom: 1px solid #eee; }
+  .sidebar-logo span { color: var(--coral); }
+  .sidebar-user { padding: 16px 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #eee; margin-bottom: 8px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--teal-mid), var(--teal)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .user-info p { font-size: 13px; font-weight: 700; color: var(--text); }
+  .user-info span { font-size: 11px; color: var(--text-muted); }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 11px 24px;
+    color: var(--text-muted); font-size: 14px; font-weight: 600; cursor: pointer;
+    border-left: 3px solid transparent; transition: all 0.2s; user-select: none;
+  }
+  .nav-item:hover { color: var(--teal); background: var(--teal-light); }
+  .nav-item.active { color: var(--teal); background: var(--teal-light); border-left-color: var(--teal); }
+  .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+  .nav-section { font-size: 10px; font-weight: 700; color: #b0b0b0; text-transform: uppercase; letter-spacing: 1px; padding: 16px 24px 6px; }
+  .sidebar-footer { margin-top: auto; padding: 16px 24px; }
+  .btn-logout { width: 100%; padding: 10px; background: var(--coral-light); color: var(--coral); border: none; border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+  .main-content { margin-left: 240px; padding: 32px; flex: 1; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 700; color: var(--text); }
+  .page-header p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ===== DASHBOARD ===== */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .stat-icon { font-size: 24px; margin-bottom: 8px; }
+  .stat-value { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 700; color: var(--text); }
+  .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+  .stat-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-top: 6px; }
+  .badge-green { background: var(--teal-light); color: var(--teal); }
+  .badge-amber { background: var(--amber-light); color: #854F0B; }
+  .badge-blue { background: var(--blue-light); color: #185FA5; }
+  .badge-coral { background: var(--coral-light); color: var(--coral); }
+
+  .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { background: var(--white); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+  .card-title { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px; }
+  .progress-item { margin-bottom: 14px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .progress-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .activity-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+  .activity-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .activity-text { font-size: 13px; color: var(--text); flex: 1; }
+  .activity-time { font-size: 11px; color: var(--text-muted); }
+
+  /* ===== CASE STUDY ===== */
+  .case-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .case-card {
+    background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    cursor: pointer; border: 2px solid transparent; transition: all 0.25s;
+  }
+  .case-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .case-card.selected { border-color: var(--teal); background: var(--teal-light); }
+  .case-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .case-card h3 { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .case-card p { font-size: 12px; color: var(--text-muted); }
+  .case-difficulty { font-size: 11px; font-weight: 700; }
+
+  .flashcard-wrapper { display: none; }
+  .flashcard-wrapper.show { display: block; }
+  .patient-banner {
+    background: linear-gradient(135deg, #1D9E75, #0F6E56); color: white;
+    border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px;
+    display: flex; align-items: flex-start; gap: 20px;
+  }
+  .patient-img { width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; }
+  .patient-info h2 { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .patient-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .ptag { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+  .steps-progress { display: flex; gap: 4px; margin-bottom: 24px; flex-wrap: wrap; }
+  .step-dot {
+    flex: 1; height: 6px; border-radius: 3px; background: #e0e0e0; min-width: 24px;
+    transition: background 0.3s;
+  }
+  .step-dot.done { background: var(--teal); }
+  .step-dot.current { background: var(--amber); }
+
+  .flashcard {
+    background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 32px; margin-bottom: 20px; min-height: 200px;
+    transition: opacity 0.3s; position: relative; overflow: hidden;
+  }
+  .flashcard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 16px 16px 0 0; }
+  .fc-step { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .fc-step-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+  .fc-step-label { font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .fc-question { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 20px; line-height: 1.5; }
+  .fc-options { display: grid; gap: 10px; }
+  .fc-option {
+    padding: 13px 18px; border: 2px solid #e8e8e8; border-radius: var(--radius-sm);
+    cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s;
+    background: var(--white); text-align: left; font-family: 'Nunito', sans-serif;
+  }
+  .fc-option:hover { border-color: var(--teal); background: var(--teal-light); }
+  .fc-option.correct { background: var(--teal-light); border-color: var(--teal); color: #085041; }
+  .fc-option.wrong { background: #FCEBEB; border-color: #E24B4A; color: #501313; }
+  .fc-explanation { background: var(--amber-light); border-left: 4px solid var(--amber); padding: 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-top: 16px; display: none; font-size: 14px; line-height: 1.7; }
+  .fc-explanation.show { display: block; }
+  .fc-nav { display: flex; gap: 12px; justify-content: flex-end; }
+  .btn { padding: 11px 24px; border: none; border-radius: var(--radius-sm); font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--teal); color: white; }
+  .btn-primary:hover { background: #0F6E56; }
+  .btn-secondary { background: var(--white); color: var(--text); border: 1.5px solid #ddd; }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+
+  .summary-card {
+    background: linear-gradient(135deg, #E1F5EE, #FAEEDA); border-radius: var(--radius);
+    padding: 32px; display: none;
+  }
+  .summary-card.show { display: block; }
+  .summary-card h2 { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 700; color: var(--teal); margin-bottom: 8px; }
+  .summary-score { font-size: 48px; font-weight: 800; color: var(--teal); }
+  .summary-steps { display: grid; gap: 10px; margin-top: 20px; }
+  .summary-step { background: white; border-radius: var(--radius-sm); padding: 14px 18px; display: flex; gap: 12px; align-items: flex-start; }
+  .ss-num { width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .ss-content p { font-size: 13px; font-weight: 700; color: var(--text); }
+  .ss-content span { font-size: 12px; color: var(--text-muted); }
+
+  /* ===== GAMES ===== */
+  .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .game-card {
+    background: var(--white); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow);
+    cursor: pointer; transition: all 0.25s; border: 2px solid transparent;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .game-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: currentColor; }
+  .game-emoji { font-size: 40px; }
+  .game-card h3 { font-family: 'Poppins', sans-serif; font-size: 17px; font-weight: 700; }
+  .game-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .game-meta { display: flex; gap: 8px; margin-top: 4px; }
+  .game-pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .btn-play { margin-top: auto; padding: 10px 20px; border-radius: var(--radius-sm); border: none; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+
+  /* Game modals */
+  .game-modal { display: none; position: fixed; inset: 0; z-index: 1000; }
+  .game-modal.show { display: flex; flex-direction: column; }
+  .game-modal-inner { display: flex; flex-direction: column; width: 100%; height: 100vh; overflow: hidden; }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 40px; flex-shrink: 0; position: sticky; top: 0; z-index: 10;
+  }
+  .modal-header-text h2 { font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 800; color: white; margin-bottom: 2px; }
+  .modal-header-text p { font-size: 13px; color: rgba(255,255,255,0.75); font-weight: 500; }
+  .modal-close {
+    background: rgba(255,255,255,0.2); border: 1.5px solid rgba(255,255,255,0.35);
+    border-radius: 50%; width: 42px; height: 42px; font-size: 18px; cursor: pointer;
+    color: white; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.35); }
+  .modal-body { flex: 1; overflow-y: auto; padding: 36px 40px; background: var(--bg); }
+  .modal-body-inner { max-width: 800px; margin: 0 auto; }
+
+  /* Quick Quiz game */
+  .quiz-score { font-family: 'Poppins', sans-serif; font-size: 36px; font-weight: 700; text-align: center; color: var(--teal); }
+
+  /* Decision Trigger */
+  .dt-scenario { background: var(--blue-light); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px; font-size: 14px; line-height: 1.7; font-weight: 600; }
+  .dt-if { margin-bottom: 12px; }
+  .dt-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 6px; }
+  .dt-input { width: 100%; padding: 10px 14px; border: 1.5px solid #e0e0e0; border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif; font-size: 14px; outline: none; }
+  .dt-input:focus { border-color: var(--teal); }
+  .dt-reveal { background: var(--teal-light); border-radius: var(--radius-sm); padding: 16px; display: none; font-size: 14px; line-height: 1.7; }
+  .dt-reveal.show { display: block; }
+
+  /* ===== GAME 1: DIAGNOSTIC PEARLS (RIDDLE MODE) ===== */
+  .pearl-riddle-wrap { display: grid; gap: 16px; }
+  .riddle-card {
+    background: var(--white); border-radius: var(--radius); border: 2px solid #eee;
+    overflow: hidden; transition: all 0.3s;
+  }
+  .riddle-card.solved { border-color: var(--teal); }
+  .riddle-card.wrong-shake { animation: shake 0.4s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .riddle-top { padding: 18px 20px; cursor: pointer; }
+  .riddle-clue-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--purple); margin-bottom: 8px; }
+  .riddle-clue { font-size: 17px; line-height: 1.8; color: var(--text); font-weight: 600; }
+  .riddle-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 20px 16px; }
+  .riddle-opt {
+    padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: var(--radius-sm);
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: var(--bg); text-align: center; font-family: 'Nunito', sans-serif;
+  }
+  .riddle-opt:hover:not(:disabled) { border-color: var(--purple); background: var(--purple-light); color: var(--purple); }
+  .riddle-opt.r-correct { background: var(--teal-light); border-color: var(--teal); color: var(--teal); }
+  .riddle-opt.r-wrong { background: #FCEBEB; border-color: #E24B4A; color: #E24B4A; }
+  .riddle-reveal { background: var(--purple-light); border-top: 2px solid var(--purple); padding: 14px 20px; font-size: 13px; line-height: 1.7; display: none; }
+  .riddle-reveal.show { display: block; }
+  .pearl-score-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 12px 16px; background: var(--purple-light); border-radius: var(--radius-sm); }
+  .pearl-score-num { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 800; color: var(--purple); }
+
+  /* ===== GAME 2: DECISION TRIGGER (IMPROVED) ===== */
+  .dt-progress { display: flex; gap: 6px; margin-bottom: 20px; }
+  .dt-prog-dot { flex: 1; height: 5px; border-radius: 3px; background: #e0e0e0; transition: background 0.3s; }
+  .dt-prog-dot.dt-done { background: var(--teal); }
+  .dt-prog-dot.dt-active { background: var(--amber); }
+  .dt-scenario { background: linear-gradient(135deg, var(--blue-light), #D8EAFB); border-radius: var(--radius-sm); padding: 20px 22px; margin-bottom: 18px; font-size: 16px; line-height: 1.9; font-weight: 600; border-left: 4px solid var(--blue); }
+  .dt-steps { display: grid; gap: 10px; margin-bottom: 14px; }
+  .dt-step-row { display: flex; align-items: center; gap: 10px; }
+  .dt-step-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+  .dt-step-input { flex: 1; padding: 13px 16px; border: 2px solid #e0e0e0; border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif; font-size: 15px; outline: none; transition: border-color 0.2s; }
+  .dt-step-input:focus { border-color: var(--teal); }
+  .dt-step-input.dt-filled { border-color: var(--teal); background: var(--teal-light); }
+  .dt-reveal { border-radius: var(--radius-sm); overflow: hidden; display: none; margin-top: 4px; }
+  .dt-reveal.show { display: block; }
+  .dt-reveal-header { background: var(--teal); color: white; padding: 10px 14px; font-size: 12px; font-weight: 700; }
+  .dt-reveal-body { background: var(--teal-light); padding: 14px; font-size: 13px; line-height: 1.8; }
+  .dt-reveal-step { display: flex; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+  .dt-reveal-step:last-child { margin-bottom: 0; }
+  .dt-reveal-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+  .dt-score-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .dt-score-pill { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; background: var(--teal-light); color: var(--teal); }
+
+  /* ===== GAME 3: QUICK QUIZ (IMPROVED) ===== */
+  .quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .quiz-streak { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--amber); }
+  .quiz-lifelines { display: flex; gap: 8px; margin-bottom: 14px; }
+  .lifeline-btn { padding: 6px 14px; border-radius: 20px; border: 2px solid #e0e0e0; background: white; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .lifeline-btn:hover:not(:disabled) { border-color: var(--amber); background: var(--amber-light); }
+  .lifeline-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .quiz-q { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; line-height: 1.6; }
+  .quiz-options { display: grid; gap: 9px; margin-bottom: 16px; }
+  .quiz-opt { padding: 16px 20px; border: 2px solid #e0e0e0; border-radius: var(--radius-sm); cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.2s; background: white; text-align: left; font-family: 'Nunito', sans-serif; display: flex; align-items: center; gap: 12px; }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-light); transform: translateX(3px); }
+  .quiz-opt.qcorrect { background: var(--teal-light); border-color: var(--teal); color: #085041; }
+  .quiz-opt.qwrong { background: #FCEBEB; border-color: #E24B4A; color: #501313; }
+  .quiz-opt.qhidden { display: none; }
+  .quiz-opt-letter { width: 26px; height: 26px; border-radius: 50%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .quiz-opt.qcorrect .quiz-opt-letter { background: var(--teal); color: white; }
+  .quiz-opt.qwrong .quiz-opt-letter { background: #E24B4A; color: white; }
+  .quiz-feedback-bar { border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
+  .quiz-feedback-bar.show { display: block; }
+  .qfb-correct { background: var(--teal-light); color: var(--teal); }
+  .qfb-wrong { background: #FCEBEB; color: #E24B4A; }
+  .quiz-timer { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .timer-bar { flex: 1; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .timer-fill { height: 100%; border-radius: 4px; transition: width 1s linear; }
+  .quiz-result-card { text-align: center; padding: 20px 0; }
+  .quiz-result-score { font-family: 'Poppins', sans-serif; font-size: 80px; font-weight: 800; line-height: 1; }
+  .quiz-result-card { padding: 40px 20px; }
+  .quiz-result-label { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; }
+  .quiz-result-msg { font-size: 15px; font-weight: 700; margin-bottom: 20px; }
+  .quiz-breakdown { display: grid; gap: 6px; text-align: left; margin-bottom: 20px; }
+  .qb-row { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 8px 12px; border-radius: var(--radius-sm); }
+  .qb-correct { background: var(--teal-light); }
+  .qb-wrong { background: #FCEBEB; }
+
+  /* ===== GAME 4: MINI CONCEPT POPUP (IMPROVED) ===== */
+  .concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .concept-card {
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    transition: all 0.25s; border: 2px solid transparent; position: relative;
+  }
+  .concept-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .concept-card.open { border-color: var(--coral); }
+  .concept-card-header { padding: 16px; display: flex; align-items: center; gap: 12px; }
+  .concept-icon { font-size: 24px; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .concept-card-title { font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; }
+  .concept-card-hint { font-size: 11px; margin-top: 2px; font-weight: 600; }
+  .concept-card-body { display: none; padding: 0 16px 16px; font-size: 13px; line-height: 1.8; border-top: 1px solid rgba(0,0,0,0.06); padding-top: 12px; margin-top: 0; }
+  .concept-card.open .concept-card-body { display: block; }
+  .concept-tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .concept-mini-tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+
+  .progress-ring-wrap { display: flex; gap: 20px; align-items: center; padding: 16px 0; }
+  .mini-progress { text-align: center; }
+  .mini-progress-circle { width: 60px; height: 60px; }
+  .mini-label { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 4px; }
+
+  /* ===== LEARNING ENGINE ===== */
+  .le-cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 28px; }
+  .le-case-card {
+    background: var(--white); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+    cursor: pointer; border: 2px solid transparent; transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .le-case-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .le-case-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .le-case-card.selected { border-color: var(--teal); }
+  .le-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .le-emoji { font-size: 28px; }
+  .le-diff-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .diff-beginner { background: var(--teal-light); color: var(--teal); }
+  .diff-intermediate { background: var(--amber-light); color: #854F0B; }
+  .diff-advanced { background: var(--coral-light); color: var(--coral); }
+  .le-case-card h3 { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .le-case-card p { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .le-card-meta { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
+  .le-meta-pill { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+  /* Learning Engine Workspace */
+  .le-workspace { display: none; }
+  .le-workspace.show { display: block; }
+  .le-scenario-card {
+    background: var(--white); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .le-scenario-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .le-scenario-emoji { font-size: 36px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .le-scenario-title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 700; }
+  .le-scenario-meta { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .le-scenario-body { font-size: 14px; line-height: 1.8; color: var(--text); background: #f8faf9; border-radius: var(--radius-sm); padding: 16px; margin-bottom: 14px; border-left: 4px solid var(--teal); }
+  .le-objective { font-size: 13px; font-weight: 700; color: var(--teal); background: var(--teal-light); padding: 10px 14px; border-radius: var(--radius-sm); }
+
+  /* Answer Panel */
+  .le-answer-panel { background: var(--white); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .le-answer-label { font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+  .le-answer-textarea {
+    width: 100%; min-height: 130px; padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif; font-size: 14px; line-height: 1.7; resize: vertical; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s; background: var(--bg);
+  }
+  .le-answer-textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+  .le-answer-actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+  .le-char-count { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+  .btn-hint { background: var(--amber-light); color: #854F0B; border: none; padding: 9px 18px; border-radius: var(--radius-sm); font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-hint:hover { background: var(--amber); color: white; }
+  .btn-submit-answer { background: linear-gradient(135deg, var(--teal), #0F6E56); color: white; border: none; padding: 11px 28px; border-radius: var(--radius-sm); font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-submit-answer:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(29,158,117,0.35); }
+  .btn-submit-answer:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Hint Box */
+  .le-hint-box { background: var(--amber-light); border-left: 4px solid var(--amber); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 12px 16px; margin-top: 12px; font-size: 13px; line-height: 1.7; display: none; }
+  .le-hint-box.show { display: block; }
+  .le-hint-level { font-size: 11px; font-weight: 700; color: #854F0B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+
+  /* Feedback Panel */
+  .le-feedback-panel { background: var(--white); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); margin-bottom: 16px; display: none; }
+  .le-feedback-panel.show { display: block; }
+  .le-tier-banner { border-radius: var(--radius-sm); padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px; }
+  .tier-strong { background: linear-gradient(135deg, #E1F5EE, #C8EFE0); border-left: 5px solid var(--teal); }
+  .tier-partial { background: linear-gradient(135deg, #FAEEDA, #F5E0B8); border-left: 5px solid var(--amber); }
+  .tier-weak { background: linear-gradient(135deg, #FAECE7, #F5D5C8); border-left: 5px solid var(--coral); }
+  .tier-icon { font-size: 32px; }
+  .tier-title { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700; }
+  .tier-subtitle { font-size: 13px; margin-top: 2px; }
+
+  /* Score Breakdown */
+  .le-score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+  .le-score-item { text-align: center; background: var(--bg); border-radius: var(--radius-sm); padding: 12px 8px; }
+  .le-score-val { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; }
+  .le-score-lbl { font-size: 10px; color: var(--text-muted); font-weight: 600; margin-top: 2px; line-height: 1.3; }
+  .le-total-score { text-align: center; margin-bottom: 20px; }
+  .le-total-num { font-family: 'Poppins', sans-serif; font-size: 48px; font-weight: 800; }
+  .le-total-label { font-size: 13px; color: var(--text-muted); }
+
+  /* Concept Tags */
+  .le-concepts-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .le-concept-tag { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+  .tag-correct { background: var(--teal-light); color: var(--teal); }
+  .tag-missing { background: var(--coral-light); color: var(--coral); }
+
+  /* Feedback Sections */
+  .le-fb-section { margin-bottom: 16px; }
+  .le-fb-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 8px; }
+  .le-fb-text { font-size: 14px; line-height: 1.8; color: var(--text); }
+  .le-fb-box { border-radius: var(--radius-sm); padding: 14px 16px; font-size: 14px; line-height: 1.8; }
+  .fb-box-green { background: var(--teal-light); border-left: 3px solid var(--teal); }
+  .fb-box-amber { background: var(--amber-light); border-left: 3px solid var(--amber); }
+  .fb-box-blue { background: var(--blue-light); border-left: 3px solid var(--blue); }
+
+  /* Expert Answer */
+  .le-expert-section { background: var(--white); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); margin-bottom: 16px; display: none; }
+  .le-expert-section.show { display: block; }
+  .le-expert-toggle { width: 100%; padding: 12px; background: var(--purple-light); color: var(--purple); border: 2px solid var(--purple); border-radius: var(--radius-sm); font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-bottom: 16px; }
+  .le-expert-toggle:hover { background: var(--purple); color: white; }
+  .le-expert-content { display: none; }
+  .le-expert-content.show { display: block; }
+  .le-expert-answer { background: var(--purple-light); border-left: 4px solid var(--purple); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 16px; font-size: 14px; line-height: 1.8; margin-bottom: 14px; }
+
+  /* Reinforcement */
+  .le-reinforcement { background: var(--white); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); margin-bottom: 16px; display: none; }
+  .le-reinforcement.show { display: block; }
+  .le-takeaway-list { list-style: none; display: grid; gap: 8px; }
+  .le-takeaway-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.6; }
+  .le-takeaway-list li::before { content: '✓'; color: var(--teal); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .le-mistake-list li::before { content: '⚠'; color: var(--amber); }
+  .le-pattern-box { background: linear-gradient(135deg, var(--purple-light), #E8E7FE); border-radius: var(--radius-sm); padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-top: 12px; border-left: 3px solid var(--purple); }
+
+  /* Loading state */
+  .le-loading { display: none; text-align: center; padding: 32px; }
+  .le-loading.show { display: block; }
+  .le-spinner { width: 40px; height: 40px; border: 3px solid var(--teal-light); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Recommended Cases */
+  .le-recommended { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .le-rec-card { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 16px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid #e0e0e0; transition: all 0.2s; flex: 1; min-width: 160px; }
+  .le-rec-card:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* API Key Banner */
+  .le-api-banner { background: var(--amber-light); border: 1.5px solid var(--amber); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 16px; font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .le-api-input { flex: 1; padding: 8px 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 13px; outline: none; }
+  .le-api-input:focus { border-color: var(--teal); }
+  .btn-save-key { padding: 8px 16px; background: var(--teal); color: white; border: none; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="page-login" class="page active">
+  <div class="login-bg">
+    <div class="login-card">
+      <div class="hospital-badge">🏥 Hospital Intern Portal</div>
+      <div class="login-logo">Nutri<span>Intern</span></div>
+      <div class="login-subtitle">Clinical Dietitian Training Platform</div>
+      <div class="avatar-group">
+        <div class="avatar">👩‍⚕️</div>
+        <div class="avatar">🩺</div>
+        <div class="avatar">🥗</div>
+        <div class="avatar">📋</div>
+      </div>
+      <div class="form-group">
+        <label>Hospital / Institution</label>
+        <select>
+          <option>Select your hospital...</option>
+          <option>Apollo Hospitals</option>
+          <option>AIIMS Delhi</option>
+          <option>Fortis Healthcare</option>
+          <option>Manipal Hospitals</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Intern ID / Email</label>
+        <input type="text" placeholder="e.g. intern@hospital.com" id="login-id">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="••••••••" id="login-pass">
+      </div>
+      <button class="btn-login" onclick="doLogin()">Enter Portal →</button>
+      <p class="login-note">Demo: use any credentials to enter &nbsp;|&nbsp; <span style="color:var(--teal);font-weight:700;cursor:pointer">Forgot password?</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="page-app" class="page">
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">Nutri<span>Intern</span></div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebar-avatar">P</div>
+        <div class="user-info">
+          <p id="sidebar-name">Intern</p>
+          <span>Clinical Dietetics</span>
+        </div>
+      </div>
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" onclick="showSection('dashboard')">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-section">Learn</div>
+      <div class="nav-item" onclick="showSection('games')">
+        <span class="nav-icon">🎮</span> Games
+      </div>
+      <div class="nav-item" onclick="showSection('learning')">
+        <span class="nav-icon">🧠</span> Learning Engine
+      </div>
+      <div class="nav-section">Resources</div>
+      <div class="nav-item" onclick="showSection('progress')">
+        <span class="nav-icon">📈</span> My Progress
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="doLogout()">← Log Out</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- DASHBOARD -->
+      <div id="section-dashboard" class="section active">
+        <div class="page-header">
+          <h1>Good morning, <span id="header-name">Intern</span>! 👋</h1>
+          <p>Here's your learning progress for today</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value">3</div>
+            <div class="stat-label">Cases Completed</div>
+            <div class="stat-badge badge-green">+1 today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-value">78%</div>
+            <div class="stat-label">Avg. Quiz Score</div>
+            <div class="stat-badge badge-amber">Keep going!</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🎮</div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">Games Played</div>
+            <div class="stat-badge badge-blue">Top 20%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-value">240</div>
+            <div class="stat-label">XP Earned</div>
+            <div class="stat-badge badge-coral">Level 3</div>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-title">Learning Modules Progress</div>
+            <div class="progress-item">
+              <div class="progress-label"><span>Diabetes & Blood Sugar</span><span style="color:var(--teal);font-weight:700">85%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:85%;background:var(--teal)"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>Renal Nutrition</span><span style="color:var(--blue);font-weight:700">60%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:60%;background:var(--blue)"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>Clinical Assessment</span><span style="color:var(--amber);font-weight:700">45%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:45%;background:var(--amber)"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-label"><span>Enteral & Parenteral</span><span style="color:var(--coral);font-weight:700">30%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:30%;background:var(--coral)"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Recent Activity</div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--teal)"></div>
+              <div class="activity-text">Completed Case: T2DM + Hypoglycemia</div>
+              <div class="activity-time">2h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--blue)"></div>
+              <div class="activity-text">Played Quick Quiz — scored 9/10</div>
+              <div class="activity-time">3h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--amber)"></div>
+              <div class="activity-text">Reviewed Diagnostic Pearls (Renal)</div>
+              <div class="activity-time">Yesterday</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--purple)"></div>
+              <div class="activity-text">Decision Trigger — Enteral Nutrition</div>
+              <div class="activity-time">Yesterday</div>
+            </div>
+            <div class="activity-item" style="border-bottom:none">
+              <div class="activity-dot" style="background:var(--coral)"></div>
+              <div class="activity-text">Completed Case: CKD Stage 3</div>
+              <div class="activity-time">2 days ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASE STUDIES -->
+      <div id="section-cases" class="section">
+        <div class="page-header">
+          <h1>Case Studies 📋</h1>
+          <p>Work through real clinical nutrition cases using the 10-step framework</p>
+        </div>
+
+        <div class="case-selector" id="case-selector">
+          <div class="case-card" onclick="selectCase(0)">
+            <span class="case-tag badge-amber">Endocrinology</span>
+            <h3>T2DM with Nocturnal Hypoglycemia</h3>
+            <p>55F with Type 2 Diabetes, on insulin. Experiencing frequent nighttime hypoglycemia episodes.</p>
+            <div class="game-meta"><span class="case-difficulty" style="color:var(--teal)">● Moderate</span><span style="font-size:11px;color:var(--text-muted)">10 steps</span></div>
+          </div>
+          <div class="case-card" onclick="selectCase(1)">
+            <span class="case-tag badge-blue">Nephrology</span>
+            <h3>CKD Stage 3b — Protein Management</h3>
+            <p>62M with chronic kidney disease. Elevated creatinine, mild hyperkalemia, low appetite.</p>
+            <div class="game-meta"><span class="case-difficulty" style="color:var(--amber)">● Advanced</span><span style="font-size:11px;color:var(--text-muted)">10 steps</span></div>
+          </div>
+          <div class="case-card" onclick="selectCase(2)">
+            <span class="case-tag badge-green">Post-op Care</span>
+            <h3>Post-Surgical Nutrition Support</h3>
+            <p>38F, day 3 post-GI surgery. NPO transitioning to enteral nutrition, wound healing concerns.</p>
+            <div class="game-meta"><span class="case-difficulty" style="color:var(--teal)">● Beginner</span><span style="font-size:11px;color:var(--text-muted)">10 steps</span></div>
+          </div>
+        </div>
+
+        <div class="flashcard-wrapper" id="flashcard-wrapper">
+          <div class="patient-banner" id="patient-banner">
+            <div class="patient-img" id="patient-emoji">🧑‍⚕️</div>
+            <div class="patient-info">
+              <h2 id="patient-name">Patient Name</h2>
+              <div id="patient-desc">Description</div>
+              <div class="patient-tags" id="patient-tags"></div>
+            </div>
+          </div>
+
+          <div class="steps-progress" id="steps-progress"></div>
+
+          <div class="flashcard" id="main-flashcard">
+            <div class="fc-step">
+              <div class="fc-step-num" id="fc-num">1</div>
+              <div>
+                <div class="fc-step-label" id="fc-label">Step Label</div>
+              </div>
+            </div>
+            <div class="fc-question" id="fc-question">Question here</div>
+            <div class="fc-options" id="fc-options"></div>
+            <div class="fc-explanation" id="fc-explanation"></div>
+          </div>
+
+          <div class="fc-nav">
+            <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+            <button class="btn btn-secondary" onclick="exitCase()">Exit Case</button>
+            <button class="btn btn-primary" id="next-btn" onclick="nextStep()" disabled>Next Step →</button>
+          </div>
+
+          <div class="summary-card" id="summary-card">
+            <h2>🎉 Case Complete!</h2>
+            <p style="color:var(--text-muted);margin-bottom:16px">Here's what you should remember:</p>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+              <div class="summary-score" id="summary-score">0/10</div>
+              <span style="color:var(--text-muted);font-size:14px">correct answers</span>
+            </div>
+            <div class="summary-steps" id="summary-steps"></div>
+            <button class="btn btn-primary" style="margin-top:20px;width:100%" onclick="restartCase()">Try Another Case →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAMES -->
+      <div id="section-games" class="section">
+        <div class="page-header">
+          <h1>Games 🎮</h1>
+          <p>Learn nutrition concepts through interactive clinical games</p>
+        </div>
+        <div class="games-grid">
+          <div class="game-card" style="color:var(--purple);border-color:var(--purple);">
+            <div class="game-emoji">💎</div>
+            <h3 style="color:var(--purple)">Diagnostic Pearls</h3>
+            <p>Flip cards to reveal clinical nutrition pearls. Test your knowledge of key diagnostic indicators.</p>
+            <div class="game-meta">
+              <span class="game-pill" style="background:var(--purple-light);color:var(--purple)">Flashcard</span>
+              <span class="game-pill" style="background:#f0f0f0;color:var(--text-muted)">8 pearls</span>
+            </div>
+            <button class="btn-play" style="background:var(--purple-light);color:var(--purple)" onclick="openGame('pearls')">Play →</button>
+          </div>
+
+          <div class="game-card" style="color:var(--teal);border-color:var(--teal);">
+            <div class="game-emoji">🧠</div>
+            <h3 style="color:var(--teal)">Decision Trigger</h3>
+            <p>If/Then clinical reasoning. Practice decision-making with real ward scenarios and trace your logic.</p>
+            <div class="game-meta">
+              <span class="game-pill" style="background:var(--teal-light);color:var(--teal)">Scenario</span>
+              <span class="game-pill" style="background:#f0f0f0;color:var(--text-muted)">Critical thinking</span>
+            </div>
+            <button class="btn-play" style="background:var(--teal-light);color:var(--teal)" onclick="openGame('trigger')">Play →</button>
+          </div>
+
+          <div class="game-card" style="color:var(--amber);border-color:var(--amber);">
+            <div class="game-emoji">⚡</div>
+            <h3 style="color:#854F0B">Quick Quiz</h3>
+            <p>Rapid-fire timed questions on clinical dietetics. 10 questions, 15 seconds each. Beat the clock!</p>
+            <div class="game-meta">
+              <span class="game-pill" style="background:var(--amber-light);color:#854F0B">Timed</span>
+              <span class="game-pill" style="background:#f0f0f0;color:var(--text-muted)">10 questions</span>
+            </div>
+            <button class="btn-play" style="background:var(--amber-light);color:#854F0B" onclick="openGame('quiz')">Play →</button>
+          </div>
+
+          <div class="game-card" style="color:var(--coral);border-color:var(--coral);">
+            <div class="game-emoji">💡</div>
+            <h3 style="color:var(--coral)">Mini Concept Popup</h3>
+            <p>Tap a concept to reveal controlled-use explanations. Perfect for ward rounds prep.</p>
+            <div class="game-meta">
+              <span class="game-pill" style="background:var(--coral-light);color:var(--coral)">Reference</span>
+              <span class="game-pill" style="background:#f0f0f0;color:var(--text-muted)">Quick recall</span>
+            </div>
+            <button class="btn-play" style="background:var(--coral-light);color:var(--coral)" onclick="openGame('concept')">Play →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEARNING ENGINE -->
+      <div id="section-learning" class="section">
+        <div class="page-header">
+          <h1>Learning Engine 🧠</h1>
+          <p>AI-powered case evaluation with expert tutor feedback</p>
+        </div>
+
+        <!-- API Key Banner -->
+        <div class="le-api-banner" id="le-api-banner">
+          <span>🔑</span>
+          <span style="font-weight:600">Enter Groq API Key to enable AI evaluation:</span>
+          <input class="le-api-input" id="le-api-input" type="password" placeholder="Paste your Groq API key...">
+          <button class="btn-save-key" onclick="saveApiKey()">Save Key</button>
+        </div>
+
+        <!-- Case Selection -->
+        <div id="le-case-selector">
+          <div class="le-cases-grid" id="le-cases-grid"></div>
+        </div>
+
+        <!-- Workspace -->
+        <div class="le-workspace" id="le-workspace">
+
+          <!-- Scenario Card -->
+          <div class="le-scenario-card" id="le-scenario-card">
+            <div class="le-scenario-header">
+              <div class="le-scenario-emoji" id="le-sc-emoji"></div>
+              <div>
+                <div class="le-scenario-title" id="le-sc-title"></div>
+                <div class="le-scenario-meta" id="le-sc-meta"></div>
+              </div>
+            </div>
+            <div class="le-scenario-body" id="le-sc-body"></div>
+            <div class="le-objective" id="le-sc-objective"></div>
+          </div>
+
+          <!-- Answer Panel -->
+          <div class="le-answer-panel" id="le-answer-panel">
+            <div class="le-answer-label">📝 Your Answer</div>
+            <textarea class="le-answer-textarea" id="le-answer-textarea"
+              placeholder="Write your clinical reasoning here. Explain the root cause, mechanism, and your recommended intervention..."
+              oninput="updateCharCount()"></textarea>
+            <div class="le-hint-box" id="le-hint-box">
+              <div class="le-hint-level" id="le-hint-level">Hint 1</div>
+              <div id="le-hint-text"></div>
+            </div>
+            <div class="le-answer-actions">
+              <button class="btn-hint" onclick="showHint()" id="le-hint-btn">💡 Hint</button>
+              <button class="btn btn-secondary" onclick="exitLearningCase()" style="padding:9px 18px;font-size:13px">← Back</button>
+              <button class="btn btn-secondary" onclick="skipAnswer()" style="padding:9px 18px;font-size:13px">Skip →</button>
+              <span class="le-char-count" id="le-char-count">0 words</span>
+              <button class="btn-submit-answer" id="le-submit-btn" onclick="submitAnswer()">Evaluate My Answer →</button>
+            </div>
+          </div>
+
+          <!-- Loading -->
+          <div class="le-loading" id="le-loading">
+            <div class="le-spinner"></div>
+            <div style="font-family:'Poppins',sans-serif;font-weight:600;color:var(--teal)">AI Tutor is evaluating your answer...</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-top:6px">Analyzing concepts, reasoning, and depth</div>
+          </div>
+
+          <!-- Feedback Panel -->
+          <div class="le-feedback-panel" id="le-feedback-panel">
+            <!-- Tier Banner -->
+            <div class="le-tier-banner" id="le-tier-banner">
+              <div class="tier-icon" id="le-tier-icon"></div>
+              <div>
+                <div class="le-tier-title" id="le-tier-title"></div>
+                <div class="le-tier-subtitle" id="le-tier-subtitle"></div>
+              </div>
+              <div class="le-total-score" style="margin-left:auto;margin-bottom:0">
+                <div class="le-total-num" id="le-total-score"></div>
+                <div class="le-total-label">/100</div>
+              </div>
+            </div>
+
+            <!-- Score Breakdown -->
+            <div class="le-score-grid" id="le-score-grid"></div>
+
+            <!-- Correct Concepts -->
+            <div class="le-fb-section" id="le-correct-section">
+              <div class="le-fb-section-title">✅ Concepts You Identified</div>
+              <div class="le-concepts-row" id="le-correct-tags"></div>
+            </div>
+
+            <!-- Missing Concepts -->
+            <div class="le-fb-section" id="le-missing-section">
+              <div class="le-fb-section-title">🔍 Missing Concepts</div>
+              <div class="le-concepts-row" id="le-missing-tags"></div>
+            </div>
+
+            <!-- Feedback Message -->
+            <div class="le-fb-section">
+              <div class="le-fb-section-title">💬 Tutor Feedback</div>
+              <div class="le-fb-box fb-box-green" id="le-feedback-msg"></div>
+            </div>
+
+            <!-- Correction Guidance -->
+            <div class="le-fb-section" id="le-correction-section">
+              <div class="le-fb-section-title">🔧 What Was Incomplete</div>
+              <div class="le-fb-box fb-box-amber" id="le-correction-msg"></div>
+            </div>
+
+            <!-- Next Direction -->
+            <div class="le-fb-section">
+              <div class="le-fb-section-title">➡️ Next Thinking Direction</div>
+              <div class="le-fb-box fb-box-blue" id="le-next-direction"></div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+              <button class="btn btn-secondary" onclick="retryAnswer()" style="font-size:13px">↩ Try Again</button>
+              <button class="btn btn-primary" onclick="showExpertAnswer()" style="font-size:13px">Show Expert Answer →</button>
+            </div>
+          </div>
+
+          <!-- Expert Answer -->
+          <div class="le-expert-section" id="le-expert-section">
+            <button class="le-expert-toggle" onclick="toggleExpertContent()">🎓 Show / Hide Expert Solution</button>
+            <div class="le-expert-content" id="le-expert-content">
+              <div class="le-fb-section-title">Expert Reasoning</div>
+              <div class="le-expert-answer" id="le-expert-answer-text"></div>
+            </div>
+          </div>
+
+          <!-- Reinforcement -->
+          <div class="le-reinforcement" id="le-reinforcement">
+            <div class="card-title" style="margin-bottom:16px">📚 Learning Reinforcement</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div>
+                <div class="le-fb-section-title">Key Takeaways</div>
+                <ul class="le-takeaway-list" id="le-takeaways"></ul>
+              </div>
+              <div>
+                <div class="le-fb-section-title">Common Mistakes to Avoid</div>
+                <ul class="le-takeaway-list le-mistake-list" id="le-mistakes"></ul>
+              </div>
+            </div>
+            <div class="le-pattern-box" id="le-pattern"></div>
+            <div style="margin-top:16px">
+              <div class="le-fb-section-title">Recommended Next Cases</div>
+              <div class="le-recommended" id="le-recommended"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div id="section-progress" class="section">
+        <div class="page-header">
+          <h1>My Progress 📈</h1>
+          <p>Track your clinical learning journey</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-title">Weekly Activity</div>
+            <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:8px">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="width:100%;background:var(--teal);border-radius:4px 4px 0 0;height:40%"></div>
+                <div style="font-size:11px;color:var(--text-muted)">Mon</div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="width:100%;background:var(--teal);border-radius:4px 4px 0 0;height:70%"></div>
+                <div style="font-size:11px;color:var(--text-muted)">Tue</div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="width:100%;background:var(--teal-mid);border-radius:4px 4px 0 0;height:55%"></div>
+                <div style="font-size:11px;color:var(--text-muted)">Wed</div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="width:100%;background:var(--teal);border-radius:4px 4px 0 0;height:90%"></div>
+                <div style="font-size:11px;color:var(--text-muted)">Thu</div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="width:100%;background:var(--teal-mid);border-radius:4px 4px 0 0;height:60%"></div>
+                <div style="font-size:11px;color:var(--text-muted)">Fri</div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="width:100%;background:#e0e0e0;border-radius:4px 4px 0 0;height:20%"></div>
+                <div style="font-size:11px;color:var(--text-muted)">Sat</div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="width:100%;background:#e0e0e0;border-radius:4px 4px 0 0;height:10%"></div>
+                <div style="font-size:11px;color:var(--text-muted)">Sun</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Achievements 🏆</div>
+            <div style="display:grid;gap:10px">
+              <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--teal-light);border-radius:var(--radius-sm)">
+                <span style="font-size:24px">🥇</span>
+                <div>
+                  <div style="font-weight:700;font-size:13px">First Case!</div>
+                  <div style="font-size:12px;color:var(--text-muted)">Completed your first clinical case</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--amber-light);border-radius:var(--radius-sm)">
+                <span style="font-size:24px">⚡</span>
+                <div>
+                  <div style="font-weight:700;font-size:13px">Speed Demon</div>
+                  <div style="font-size:12px;color:var(--text-muted)">Scored 9+ in Quick Quiz</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:10px;background:#f0f0f0;border-radius:var(--radius-sm);opacity:0.6">
+                <span style="font-size:24px">🔬</span>
+                <div>
+                  <div style="font-weight:700;font-size:13px">Pearl Hunter (locked)</div>
+                  <div style="font-size:12px;color:var(--text-muted)">Flip all Diagnostic Pearls</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- GAME MODALS -->
+<div class="game-modal" id="modal-pearls">
+  <div class="game-modal-inner">
+    <div class="modal-header" style="background:linear-gradient(135deg,var(--purple),#5550BB)">
+      <div class="modal-header-text">
+        <h2>💎 Diagnostic Pearls</h2>
+        <p>Read the clue, guess the clinical concept — then check your answer</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('pearls')">✕</button>
+    </div>
+    <div class="modal-body"><div class="modal-body-inner" id="pearls-container"></div></div>
+  </div>
+</div>
+
+<div class="game-modal" id="modal-trigger">
+  <div class="game-modal-inner">
+    <div class="modal-header" style="background:linear-gradient(135deg,var(--teal),#0F6E56)">
+      <div class="modal-header-text">
+        <h2>🧠 Decision Trigger</h2>
+        <p>Fill in each step of your clinical reasoning, then reveal the expert pathway</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('trigger')">✕</button>
+    </div>
+    <div class="modal-body"><div class="modal-body-inner" id="trigger-container"></div></div>
+  </div>
+</div>
+
+<div class="game-modal" id="modal-quiz">
+  <div class="game-modal-inner">
+    <div class="modal-header" style="background:linear-gradient(135deg,var(--amber),#C47A10)">
+      <div class="modal-header-text">
+        <h2>⚡ Quick Quiz</h2>
+        <p>10 questions · 15 seconds each · Beat the clock!</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('quiz')">✕</button>
+    </div>
+    <div class="modal-body"><div class="modal-body-inner" style="max-width:640px" id="quiz-container"></div></div>
+  </div>
+</div>
+
+<div class="game-modal" id="modal-concept">
+  <div class="game-modal-inner">
+    <div class="modal-header" style="background:linear-gradient(135deg,var(--coral),#A83A18)">
+      <div class="modal-header-text">
+        <h2>💡 Mini Concept Popup</h2>
+        <p>Tap any card to expand — perfect for ward rounds prep</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('concept')">✕</button>
+    </div>
+    <div class="modal-body"><div class="modal-body-inner"><div class="concept-grid" id="concept-container"></div></div></div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const CASES = [
+  {
+    name: "Meena, 55F", emoji: "👩",
+    desc: "T2DM, on Insulin Glargine + Metformin. BMI 28.5. Admitted for recurrent nocturnal hypoglycemia.",
+    tags: ["T2DM", "Insulin", "Hypoglycemia", "Overweight"],
+    color: "#EF9F27",
+    steps: [
+      { label: "Patient Snapshot", question: "What is the primary nutrition concern for Meena based on her presentation?",
+        options: ["Hyperglycemia management","Nocturnal hypoglycemia from inadequate bedtime nutrition","Obesity-focused weight loss","Micronutrient deficiency"],
+        correct: 1, explanation: "Meena's recurrent nocturnal hypoglycemia is directly linked to her insulin regimen and insufficient bedtime carbohydrate intake. The bedtime snack prevents overnight glucose drops." },
+      { label: "Primary Nutrition Problem", question: "Which PES statement best describes Meena's condition?",
+        options: ["Overweight (NI-5.3) related to excess calorie intake","Inadequate carbohydrate intake (NI-5.8.1) related to lack of bedtime snack as evidenced by nocturnal hypoglycemia","Protein-energy malnutrition related to poor appetite","Disordered eating related to fear of hypoglycemia"],
+        correct: 1, explanation: "The PES format: Problem (Inadequate carb intake) + Etiology (no bedtime snack) + Signs/Symptoms (documented hypoglycemia episodes). This is the correct clinical nutrition diagnosis." },
+      { label: "Top Priority", question: "What is the single most urgent nutrition intervention for Meena?",
+        options: ["Reduce total daily calories","Prescribe a 15-20g carbohydrate bedtime snack","Eliminate all simple sugars","Initiate enteral nutrition"],
+        correct: 1, explanation: "A 15-20g carbohydrate bedtime snack (e.g., 1 cup milk + 2 crackers) provides slow glucose release overnight, preventing the insulin-glucose mismatch that causes nocturnal hypoglycemia." },
+      { label: "Mechanism", question: "WHY does a bedtime snack prevent nocturnal hypoglycemia?",
+        options: ["It cancels out the insulin dose","It provides a sustained glucose source to counteract peak insulin action during early sleep hours","It increases liver glycogen storage permanently","It suppresses cortisol overnight"],
+        correct: 1, explanation: "Insulin Glargine peaks and basal insulin remains active. Without carbohydrate, blood glucose drops. A slow-digesting carb + protein snack provides steady glucose release matching basal insulin action." },
+      { label: "Core Nutrition Strategy", question: "Which overall dietary pattern is best for Meena?",
+        options: ["Ketogenic diet (very low carb)","Consistent carbohydrate distribution across 3 meals + 2-3 snacks","High-protein, low-fat diet","Intermittent fasting (16:8)"],
+        correct: 1, explanation: "Carbohydrate consistency at each meal and snack stabilizes blood glucose fluctuations. Predictable carb intake allows insulin doses to be adjusted accurately." },
+      { label: "Calorie & Carb Direction", question: "What carbohydrate range is typically recommended for T2DM management?",
+        options: ["< 20g/day (ketogenic)","45-60g per meal + 15-30g per snack","200g+ per meal","No restriction needed"],
+        correct: 1, explanation: "For T2DM with insulin: ~45-60g carbs/meal and 15-30g/snack allows predictable postprandial glucose rises that match insulin pharmacokinetics. Adjust based on SMBG." },
+      { label: "Practical Food Application", question: "Which bedtime snack is BEST suited for Meena?",
+        options: ["A glass of fruit juice (high GI, fast absorption)","1 cup warm low-fat milk + 2 whole wheat crackers","A large banana alone","Sweetened yogurt"],
+        correct: 1, explanation: "Milk provides protein + lactose (slower carb), crackers add complex carbs. Together they provide sustained glucose release. Fruit juice is too fast-acting and won't last the night." },
+      { label: "Monitoring Parameters", question: "Which monitoring parameter is MOST critical for Meena?",
+        options: ["Weekly weight","3am blood glucose checks + fasting glucose log","Daily HbA1c testing","Monthly lipid panel only"],
+        correct: 1, explanation: "3am glucose checks confirm whether hypoglycemia is occurring (< 70mg/dL). Combined with fasting morning levels, this guides snack timing and insulin dose adjustments." },
+      { label: "Patient Education", question: "What is the single most important thing to teach Meena?",
+        options: ["Count every calorie consumed","Never skip the bedtime snack — it is part of her insulin management","Avoid all carbohydrates after 6pm","Exercise immediately after the snack"],
+        correct: 1, explanation: "Simple, actionable education: the bedtime snack is as important as her insulin injection. Skipping it creates the same risk as a missed glucose-raising mechanism." },
+      { label: "Follow-up & Escalation", question: "When should Meena be escalated to the endocrinologist?",
+        options: ["Only if HbA1c > 10%","If hypoglycemia persists despite correct snack timing and insulin review","When she gains weight","After 6 months of dietary intervention"],
+        correct: 1, explanation: "Persistent hypoglycemia despite dietary optimization signals insulin dose may need adjustment. This requires physician/endocrinologist review — the dietitian's role is to flag and refer appropriately." }
+    ]
+  },
+  {
+    name: "Rajan, 62M", emoji: "👨",
+    desc: "CKD Stage 3b. Creatinine 2.4 mg/dL, eGFR 38, K⁺ 5.6 mEq/L. Low appetite, mild edema.",
+    tags: ["CKD Stage 3b", "Hyperkalemia", "Edema", "Low appetite"],
+    color: "#378ADD",
+    steps: [
+      { label: "Patient Snapshot", question: "What is the primary nutritional risk in CKD Stage 3b?", options: ["Vitamin C toxicity","Protein-energy wasting + electrolyte imbalance","Hypoglycemia","Iron overload"], correct: 1, explanation: "CKD patients face protein-energy wasting (PEW) while simultaneously needing protein restriction to reduce uremic load. Electrolyte management (K, P, Na) is equally critical." },
+      { label: "Primary Nutrition Problem", question: "What is the most urgent electrolyte concern for Rajan?", options: ["Low sodium","Hyperkalemia (K⁺ 5.6 mEq/L)","Low calcium","Hypomagnesemia"], correct: 1, explanation: "K⁺ of 5.6 is above normal (3.5-5.0). In CKD, kidneys cannot excrete potassium efficiently. Hyperkalemia risks fatal arrhythmias — immediate dietary potassium restriction is critical." },
+      { label: "Top Priority", question: "What protein intake is recommended for non-dialysis CKD Stage 3b?", options: ["2.0 g/kg/day (high protein)","0.6-0.8 g/kg/day (low-protein diet)","No protein restriction","5g/day"], correct: 1, explanation: "Low-protein diet (0.6-0.8g/kg) reduces nitrogenous waste accumulation and slows CKD progression. However, adequate calories (30-35 kcal/kg) must accompany this to prevent PEW." },
+      { label: "Mechanism", question: "Why does protein restriction help in CKD?", options: ["It eliminates all kidney disease","It reduces urea, creatinine, and phosphate production, reducing the kidneys' filtration burden","It increases eGFR permanently","It prevents hypertension only"], correct: 1, explanation: "Every gram of protein metabolized produces nitrogenous waste. Reducing intake decreases the uremic milieu, slows glomerular hyperfiltration damage, and delays dialysis initiation." },
+      { label: "Core Nutrition Strategy", question: "Which food should Rajan LIMIT most strictly?", options: ["White rice","Bananas, potatoes, tomatoes (high-K foods)","Low-fat dairy","Eggs"], correct: 1, explanation: "Bananas (~422mg K), potatoes (~900mg K), tomatoes — all high-potassium foods must be restricted. Leaching vegetables (boiling with excess water and discarding) can reduce potassium by 50-60%." },
+      { label: "Calorie & Carb Direction", question: "Why is adequate calorie intake critical when protein is restricted?", options: ["Extra calories cure CKD","Without sufficient calories, the body catabolizes muscle protein — worsening uremia","It prevents edema","Calories replace protein function"], correct: 1, explanation: "Protein-sparing effect: adequate carbohydrates and fats provide energy so dietary protein (and muscle protein) is used for tissue maintenance, not fuel. This prevents PEW in CKD." },
+      { label: "Practical Food Application", question: "Which is the best protein source for Rajan?", options: ["Red meat (high phosphorus + protein)","Egg whites (high biological value, low phosphorus)","Lentils (high potassium)","Cheese (high phosphorus)"], correct: 1, explanation: "Egg whites provide high biological value protein with minimal phosphorus and potassium. High-BV proteins allow lower quantities to meet amino acid requirements, supporting the restricted protein goal." },
+      { label: "Monitoring Parameters", question: "Which lab must be monitored most frequently for Rajan?", options: ["Blood glucose","Serum potassium, creatinine, eGFR, phosphate monthly","Cholesterol only","Vitamin D annually"], correct: 1, explanation: "Monthly renal panel tracks disease progression and guides dietary adjustments. Rising K+ or falling eGFR signals need for stricter restriction or dialysis referral." },
+      { label: "Patient Education", question: "What cooking technique reduces potassium in vegetables?", options: ["Steaming (retains all minerals)","Peeling, cutting small, boiling in large water volume, discarding water (leaching)","Microwaving","Eating raw"], correct: 1, explanation: "Leaching: peel → small cuts → soak 2h → boil in 10x water volume → drain. Removes 30-60% of potassium. This allows more vegetable variety while controlling K intake." },
+      { label: "Follow-up & Escalation", question: "At what eGFR should dialysis be discussed?", options: ["> 60 mL/min","< 15 mL/min (Stage 5 CKD)","< 45 mL/min","When creatinine hits 2.0"], correct: 1, explanation: "eGFR < 15 marks Stage 5 (kidney failure). Dialysis preparation begins at eGFR 15-20. The dietitian should flag declining eGFR trends and ensure nephrology and patient are informed." }
+    ]
+  },
+  {
+    name: "Priya, 38F", emoji: "👩‍🦱",
+    desc: "Day 3 post-GI surgery (small bowel resection). Currently NPO. Transitioning to enteral nutrition. Concerned about wound healing.",
+    tags: ["Post-op Day 3", "NPO", "Enteral Nutrition", "Wound Healing"],
+    color: "#1D9E75",
+    steps: [
+      { label: "Patient Snapshot", question: "When should nutrition support ideally begin post-GI surgery?", options: ["Only after bowel sounds return (day 5-7)","Early enteral nutrition within 24-48h post-op is preferred if clinically safe","Only when patient is fully alert","After 1 week of IV fluids only"], correct: 1, explanation: "Early enteral nutrition (within 24-48h) maintains gut mucosal integrity, reduces infection risk, and supports wound healing. Modern protocols prefer EN over prolonged NPO status." },
+      { label: "Primary Nutrition Problem", question: "What is the primary nutrition diagnosis for Priya on Day 3?", options: ["Obesity","Inadequate enteral nutrition intake related to NPO status post-surgery as evidenced by 72h of nutritional deficit","Hyperglycemia","Food allergy"], correct: 1, explanation: "Three days post-op NPO creates a significant nutrition deficit. The PES: Inadequate intake (Problem) + NPO/surgical status (Etiology) + 72h deficit + compromised wound healing (Signs)." },
+      { label: "Top Priority", question: "What is Priya's immediate nutrition priority?", options: ["Start a high-fiber oral diet","Initiate enteral nutrition (NGT/NJT) with appropriate formula","Start full parenteral nutrition","Keep NPO for another 3 days"], correct: 1, explanation: "Enteral nutrition via nasogastric or nasojejunal tube preserves gut function, is safer than TPN, more cost-effective, and supports the gut-immune barrier. Start low rate, advance as tolerated." },
+      { label: "Mechanism", question: "Why is adequate protein critical for Priya's wound healing?", options: ["Protein is not needed for wound healing","Protein provides amino acids for collagen synthesis, immune function, and tissue repair — deficiency delays healing and increases infection risk","Protein only builds muscle","Protein is only needed for dialysis patients"], correct: 1, explanation: "Wound healing phases (inflammatory, proliferative, remodeling) all require protein. Collagen is 30% glycine + proline. Arginine, glutamine are conditionally essential post-surgery." },
+      { label: "Core Nutrition Strategy", question: "What is the recommended protein target for a post-surgical patient like Priya?", options: ["0.4g/kg/day (minimal)","1.2-1.5g/kg/day (elevated for wound healing and surgical stress)","3g/kg/day","No protein — just glucose IV"], correct: 1, explanation: "Surgical stress increases protein catabolism. Post-op protein needs rise to 1.2-1.5g/kg (some sources 1.5-2.0g for major surgery). This supports tissue repair, immune response, and prevents muscle wasting." },
+      { label: "Calorie & Carb Direction", question: "What calorie target is appropriate for Priya in the acute post-op phase?", options: ["< 1000 kcal (restriction)","25-30 kcal/kg/day (avoid overfeeding)","50 kcal/kg/day (aggressive refeeding)","Only IV dextrose"], correct: 1, explanation: "Post-surgical: 25-30 kcal/kg avoids overfeeding syndrome while meeting metabolic demands. Hyperalimentation worsens hyperglycemia, liver dysfunction, and immune suppression. Target euglycemia." },
+      { label: "Practical Food Application", question: "Which enteral formula is BEST for Priya?", options: ["Standard whole-protein formula initiated at full rate","Semi-elemental or polymeric formula started at low rate (20-25ml/h), advanced every 8-12h","High-fiber formula from day 1","Sugar-based formula only"], correct: 1, explanation: "Post-GI surgery: start low (20-25ml/h) → advance. Polymeric formulas are well-tolerated if gut is functional. Semi-elemental if malabsorption concerns. Monitor residuals, tolerance, bloating." },
+      { label: "Monitoring Parameters", question: "What should be monitored daily for Priya on enteral nutrition?", options: ["Only weight","Gastric residuals, tolerance (nausea/distension), blood glucose, fluid balance, electrolytes","Cholesterol only","HbA1c weekly"], correct: 1, explanation: "Daily monitoring: gastric residual volumes (< 200ml generally acceptable), electrolytes (refeeding risk), blood glucose (target 140-180mg/dL ICU), weight, I&O balance, wound healing progress." },
+      { label: "Patient Education", question: "When transitioning Priya to oral feeds, what should she start with?", options: ["Full regular diet immediately","Clear liquids → full liquids → soft/low-residue diet → regular, progressing based on tolerance","High-fiber foods first","Only protein shakes"], correct: 1, explanation: "Post-GI surgery diet progression: clear liquids (water, broth, juice) → full liquids (pudding, milk) → soft/low-residue → regular diet. Rushing progression risks anastomotic leak or ileus." },
+      { label: "Follow-up & Escalation", question: "When should Priya's team consider Total Parenteral Nutrition (TPN)?", options: ["If she doesn't like the EN formula","If enteral nutrition is contraindicated or not meeting > 60% needs after 5-7 days","Immediately after all GI surgery","TPN is never used post-surgery"], correct: 1, explanation: "TPN reserved for: EN contraindicated (obstruction, fistula, intolerance) OR if EN covers < 60% of needs by day 5-7. TPN carries higher infection risk (CLABSI) and liver complications — not first-line." }
+    ]
+  }
+];
+
+const PEARLS = [
+  { clue: "I happen when you feed a starved patient too fast. I drop dangerously in the blood within 72 hours. Cardiac arrhythmias and respiratory failure follow. What am I?", answer: "Hypophosphatemia", options: ["Hypokalemia", "Hypophosphatemia", "Hyponatremia", "Hypocalcemia"], correct: 1, detail: "Refeeding syndrome hallmark. Phosphate shifts into cells when insulin surges on refeeding. Monitor P, K, Mg closely. Start feeds at 10 kcal/kg/day in high-risk patients." },
+  { clue: "I am the rule that saves a hypoglycemic patient. I involve a number, a wait, and a repeat. Dietitians and nurses both know me well. What am I?", answer: "Rule of 15", options: ["Rule of 10", "Rule of 15", "Rule of 20", "Rule of 30"], correct: 1, detail: "15g fast carbs → wait 15 min → recheck glucose. If still <70 mg/dL, repeat. Always follow with a sustained snack to prevent rebound hypoglycemia." },
+  { clue: "I am a dangerous trio in CKD patients. Low albumin, shrinking muscles, and unexplained weight loss together describe me. I signal the dietitian to escalate immediately. What am I?", answer: "Protein-Energy Wasting", options: ["Malnutrition", "Protein-Energy Wasting", "Sarcopenia", "Cachexia"], correct: 1, detail: "PEW in CKD: serum albumin <3.5g/dL + involuntary weight loss + reduced muscle mass. Triggers urgent dietitian review regardless of renal diet restrictions." },
+  { clue: "I tell you whether a patient is building or breaking down. When I am positive, healing happens. When I am negative, muscle is being lost. I am calculated from protein intake and urine. What am I?", answer: "Nitrogen Balance", options: ["Protein Score", "Nitrogen Balance", "Albumin Trend", "Caloric Deficit"], correct: 1, detail: "N balance = N in (protein ÷ 6.25) minus N out (UUN + 4g losses). Positive = anabolic. Negative = catabolic. Goal post-surgery: +2 to +4g/day." },
+  { clue: "I am a small snack with a big job. I bridge the gap between a basal insulin injection and the dangerous early morning hours. Without me, a T2DM patient wakes up dizzy and sweating. What am I?", answer: "Bedtime Snack", options: ["Morning Supplement", "Bedtime Snack", "Pre-meal Bolus", "Midnight Glucose Drip"], correct: 1, detail: "15-20g complex carb + protein at bedtime prevents nocturnal hypoglycemia in insulin-dependent T2DM. Basal insulin peaks at 2-4am — this snack bridges the gap." },
+  { clue: "I am a screening tool used on every hospital admission. I combine BMI, weight loss percentage, and acute disease effect into a single risk score. A score of 2 or more means act now. What am I?", answer: "MUST Score", options: ["NRS-2002", "MUST Score", "SGA Tool", "MNA Score"], correct: 1, detail: "Malnutrition Universal Screening Tool. Score 0 = low risk, 1 = medium, ≥2 = high risk requiring immediate dietitian intervention and nutrition support plan." },
+  { clue: "I am a cooking technique that can remove up to 60% of a dangerous mineral from vegetables. CKD patients depend on me to eat safely. I involve peeling, soaking, boiling, and discarding. What am I?", answer: "Potassium Leaching", options: ["Blanching", "Potassium Leaching", "Steaming", "Pressure Cooking"], correct: 1, detail: "Peel → small cuts → soak 2h in cold water → boil in large water volume → discard water. Reduces vegetable potassium by 30-60%, allowing more dietary variety in CKD." },
+  { clue: "I am the preferred route of nutrition in almost every clinical situation. I keep the gut lining intact, reduce infection risk, and cost less than my alternative. My motto is: if it works, use it. What am I?", answer: "Enteral Nutrition", options: ["Parenteral Nutrition", "Enteral Nutrition", "Oral Supplements", "IV Dextrose"], correct: 1, detail: "Enteral nutrition (via gut) maintains mucosal integrity, prevents bacterial translocation, is cheaper and safer than TPN. Always preferred unless gut is non-functional." }
+];
+
+const TRIGGERS = [
+  {
+    scenario: "A 55F T2DM patient on Insulin Glargine reports waking up dizzy and sweating at 3am. Blood glucose: 58 mg/dL. She skipped dinner last night.",
+    steps: [
+      { label: "IF", color: "#E6F1FB", textColor: "#185FA5", placeholder: "What is the clinical problem here?" },
+      { label: "BECAUSE", color: "#FAEEDA", textColor: "#854F0B", placeholder: "What is the underlying cause/mechanism?" },
+      { label: "THEN", color: "#E1F5EE", textColor: "#0F6E56", placeholder: "What is your immediate intervention?" },
+      { label: "MONITOR", color: "#EEEDFE", textColor: "#3C3489", placeholder: "What will you track going forward?" }
+    ],
+    answers: [
+      "Patient has nocturnal hypoglycemia (BG 58 mg/dL) on basal insulin",
+      "Insulin Glargine acts continuously overnight — without food, glucose drops during peak action at 2-4am",
+      "Prescribe mandatory 15-20g complex carbohydrate + protein bedtime snack. Educate: snack is part of insulin management, not optional",
+      "3am blood glucose checks, fasting morning glucose log, review insulin dose with endocrinologist if hypoglycemia persists"
+    ]
+  },
+  {
+    scenario: "CKD Stage 3b patient, K+ = 6.1 mEq/L. He eats 2 bananas daily, tomato curry, and coconut water. eGFR = 32. He says he eats 'healthy.'",
+    steps: [
+      { label: "IF", color: "#E6F1FB", textColor: "#185FA5", placeholder: "What is the clinical problem?" },
+      { label: "BECAUSE", color: "#FAEEDA", textColor: "#854F0B", placeholder: "Why is this happening despite 'healthy' eating?" },
+      { label: "THEN", color: "#E1F5EE", textColor: "#0F6E56", placeholder: "What dietary intervention do you prescribe?" },
+      { label: "MONITOR", color: "#EEEDFE", textColor: "#3C3489", placeholder: "What labs and signs will you track?" }
+    ],
+    answers: [
+      "Dangerous hyperkalemia (K+ 6.1 mEq/L) — risk of fatal cardiac arrhythmia",
+      "CKD impairs renal potassium excretion. His 'healthy' foods (banana ~422mg K, tomato, coconut water ~600mg K) are extremely high in potassium",
+      "Restrict dietary K+ to <2000mg/day. Eliminate banana, coconut water, tomatoes. Teach potassium leaching for vegetables. Ensure adequate calories to prevent PEW",
+      "Serum K+ weekly until stable, eGFR monthly, watch for cardiac symptoms, reassess diet diary at each visit"
+    ]
+  },
+  {
+    scenario: "Post-op Day 2 patient on enteral nutrition develops abdominal distension, nausea, and gastric residuals of 350ml. She is on 60ml/h EN rate.",
+    steps: [
+      { label: "IF", color: "#E6F1FB", textColor: "#185FA5", placeholder: "What is the clinical problem?" },
+      { label: "BECAUSE", color: "#FAEEDA", textColor: "#854F0B", placeholder: "What is causing this?" },
+      { label: "THEN", color: "#E1F5EE", textColor: "#0F6E56", placeholder: "What is your immediate action?" },
+      { label: "MONITOR", color: "#EEEDFE", textColor: "#3C3489", placeholder: "What will you reassess and when?" }
+    ],
+    answers: [
+      "Enteral feeding intolerance — gastric residuals >250-300ml with distension and nausea",
+      "EN rate too high for current gut motility post-surgery. Delayed gastric emptying is common post-op",
+      "Hold EN temporarily. Reduce rate to last tolerated level (20-25ml/h). Consider prokinetic (metoclopramide). If persistent, switch to post-pyloric NJT or discuss TPN",
+      "Reassess residuals every 4h, monitor distension and bowel sounds, advance rate only when residuals <200ml and symptoms resolve"
+    ]
+  }
+];
+
+const QUIZ_QS = [
+  { q: "Normal serum albumin range?", opts: ["2.0-2.5 g/dL", "3.5-5.0 g/dL", "5.5-7.0 g/dL", "1.0-1.5 g/dL"], c: 1, exp: "Albumin 3.5-5.0 g/dL is normal. Below 3.5 suggests malnutrition or inflammation." },
+  { q: "Which electrolyte is most critical to restrict in CKD?", opts: ["Iron", "Zinc", "Potassium", "Iodine"], c: 2, exp: "Potassium — impaired renal excretion in CKD leads to hyperkalemia, risking fatal arrhythmias." },
+  { q: "Target blood glucose in ICU patients on enteral nutrition?", opts: ["60-80 mg/dL", "140-180 mg/dL", "200-250 mg/dL", "100-120 mg/dL"], c: 1, exp: "140-180 mg/dL is the ASPEN/SCCM target. Tight control (<110) increases hypoglycemia risk." },
+  { q: "Bedtime snack carbohydrate goal for T2DM on basal insulin?", opts: ["50g protein", "15-20g carbohydrate", "100g fat", "No snack needed"], c: 1, exp: "15-20g complex carb + protein bridges the overnight insulin action, preventing nocturnal hypoglycemia." },
+  { q: "PES in nutrition diagnosis stands for?", opts: ["Patient-Eating-Summary", "Problem-Etiology-Signs/Symptoms", "Plan-Evaluation-Strategy", "Protein-Energy-Score"], c: 1, exp: "Problem (nutrition diagnosis) + Etiology (cause) + Signs/Symptoms (evidence). The standard clinical nutrition diagnosis format." },
+  { q: "When should early enteral nutrition begin post-GI surgery?", opts: ["Day 7", "Day 14", "Within 24-48 hours", "Only after bowel sounds return"], c: 2, exp: "ESPEN/ASPEN guidelines: early EN within 24-48h maintains gut integrity and reduces infection risk. Waiting for bowel sounds is outdated." },
+  { q: "Protein target for post-surgical wound healing?", opts: ["0.4 g/kg/day", "0.8 g/kg/day", "1.2-1.5 g/kg/day", "3.0 g/kg/day"], c: 2, exp: "1.2-1.5g/kg/day supports collagen synthesis, immune function, and tissue repair. Surgical stress increases protein catabolism." },
+  { q: "Which vitamin is essential for collagen synthesis?", opts: ["Vitamin B12", "Vitamin D", "Vitamin C", "Vitamin A"], c: 2, exp: "Vitamin C (ascorbic acid) is a cofactor for prolyl and lysyl hydroxylase — enzymes critical for collagen cross-linking and wound healing." },
+  { q: "Refeeding syndrome hallmark electrolyte abnormality?", opts: ["Hypernatremia", "Hypophosphatemia", "Hypercalcemia", "Hyperchloremia"], c: 1, exp: "Hypophosphatemia — insulin surge on refeeding drives phosphate into cells, causing dangerous serum drops. Can cause cardiac arrest." },
+  { q: "MUST score ≥ 2 indicates?", opts: ["Low nutrition risk", "Medium risk", "High nutrition risk — act now", "Normal nutritional status"], c: 2, exp: "MUST ≥2 = high malnutrition risk. Requires immediate dietitian referral, nutrition support plan, and monitoring." },
+  { q: "Protein intake for non-dialysis CKD Stage 3b?", opts: ["2.0 g/kg/day", "0.6-0.8 g/kg/day", "1.5 g/kg/day", "No restriction"], c: 1, exp: "0.6-0.8g/kg/day reduces uremic waste production and slows CKD progression. Must be paired with adequate calories (30-35 kcal/kg) to prevent PEW." },
+  { q: "What does a positive nitrogen balance indicate?", opts: ["Muscle breakdown", "Anabolism — tissue building and healing", "Protein deficiency", "Overfeeding"], c: 1, exp: "Positive N balance = protein intake exceeds losses = anabolic state. Goal post-surgery: +2 to +4g N/day to support wound healing." }
+];
+
+const CONCEPTS = [
+  { icon: "📈", title: "Glycemic Index (GI)", color: "#FAEEDA", iconBg: "#EF9F2720", textColor: "#854F0B", hint: "How fast carbs raise blood sugar", tags: ["T2DM", "Carbs", "Blood Sugar"], body: "GI measures how fast a carbohydrate raises blood glucose. Low GI (≤55): oats, legumes, milk. High GI (≥70): white bread, glucose drinks, white rice. In T2DM, prefer low-to-medium GI foods to prevent glucose spikes and improve insulin sensitivity." },
+  { icon: "⚠️", title: "Protein-Energy Wasting", color: "#FAECE7", iconBg: "#D85A3020", textColor: "#D85A30", hint: "The CKD malnutrition paradox", tags: ["CKD", "Protein", "Malnutrition"], body: "PEW in CKD: simultaneous protein deficiency + inadequate energy. Signs: albumin <3.5g/dL, weight loss, muscle wasting. Paradox: restrict protein (0.6-0.8g/kg) BUT ensure adequate calories (30-35kcal/kg) to prevent catabolism. Both goals must be met simultaneously." },
+  { icon: "🔄", title: "Enteral vs Parenteral", color: "#E1F5EE", iconBg: "#1D9E7520", textColor: "#0F6E56", hint: "If the gut works, use it", tags: ["Post-op", "Tube Feeding", "TPN"], body: "Enteral (via gut) is ALWAYS preferred: maintains gut mucosal integrity, prevents bacterial translocation, lower infection risk, cheaper. Parenteral (IV) is reserved for contraindicated EN or inadequate enteral intake after 5-7 days. 'If the gut works, use it.'" },
+  { icon: "⚖️", title: "Nitrogen Balance", color: "#E6F1FB", iconBg: "#378ADD20", textColor: "#185FA5", hint: "Are you building or breaking down?", tags: ["Post-op", "Protein", "Healing"], body: "N balance = N in (protein ÷ 6.25) minus N out (UUN + 4g skin/fecal losses). Positive = anabolic (healing). Negative = catabolic (muscle loss). Goal post-surgery: +2 to +4g/day. Achieved by adequate protein + calorie intake." },
+  { icon: "🥦", title: "Potassium Leaching", color: "#EEEDFE", iconBg: "#7F77DD20", textColor: "#3C3489", hint: "CKD-safe vegetable prep", tags: ["CKD", "Potassium", "Cooking"], body: "Reduces K in vegetables by 30-60%: 1) Peel 2) Cut into small pieces 3) Soak in cold water 2h 4) Boil in large volume of water (10x) 5) Discard water. Never reuse the water or steam. Allows more vegetable variety in CKD diet." },
+  { icon: "🌙", title: "Bedtime Snack Rule", color: "#FAEEDA", iconBg: "#EF9F2720", textColor: "#854F0B", hint: "Insulin management, not optional", tags: ["T2DM", "Insulin", "Hypoglycemia"], body: "For insulin-dependent diabetics: a 15-20g complex carbohydrate + protein snack at bedtime prevents nocturnal hypoglycemia. E.g., 1 cup milk (12g carb, 8g protein) + 2 crackers (10g carb). Basal insulin peaks at 2-4am — this snack is medical nutrition therapy, not optional." }
+];
+
+// ===== STATE =====
+let currentSection = 'dashboard';
+let currentCase = -1;
+let currentStep = 0;
+let answered = false;
+let score = 0;
+let quizIdx = 0;
+let quizScore = 0;
+let quizTimer = null;
+let quizTimeLeft = 15;
+let triggerIdx = 0;
+let currentUser = '';
+
+// ===== NAV =====
+function doLogin() {
+  const id = document.getElementById('login-id').value || 'Intern';
+  const name = id.split('@')[0].charAt(0).toUpperCase() + id.split('@')[0].slice(1);
+  currentUser = name;
+  document.getElementById('sidebar-name').textContent = name;
+  document.getElementById('header-name').textContent = name.split(' ')[0];
+  document.getElementById('sidebar-avatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('page-login').classList.remove('active');
+  document.getElementById('page-app').classList.add('active');
+}
+
+function doLogout() {
+  document.getElementById('page-login').classList.add('active');
+  document.getElementById('page-app').classList.remove('active');
+}
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  currentSection = name;
+}
+
+// ===== CASE STUDY =====
+function selectCase(idx) {
+  currentCase = idx;
+  currentStep = 0;
+  score = 0;
+  answered = false;
+  document.querySelectorAll('.case-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.case-card')[idx].classList.add('selected');
+  const cs = CASES[idx];
+  document.getElementById('patient-emoji').textContent = cs.emoji;
+  document.getElementById('patient-name').textContent = cs.name;
+  document.getElementById('patient-desc').textContent = cs.desc;
+  const tagsEl = document.getElementById('patient-tags');
+  tagsEl.innerHTML = cs.tags.map(t => `<span class="ptag">${t}</span>`).join('');
+  document.getElementById('flashcard-wrapper').classList.add('show');
+  document.getElementById('summary-card').classList.remove('show');
+  document.getElementById('main-flashcard').style.display = 'block';
+  buildStepsProgress();
+  renderStep();
+  document.getElementById('flashcard-wrapper').scrollIntoView({behavior:'smooth'});
+}
+
+function buildStepsProgress() {
+  const c = CASES[currentCase];
+  const el = document.getElementById('steps-progress');
+  el.innerHTML = c.steps.map((s,i) => `<div class="step-dot ${i<currentStep?'done':i===currentStep?'current':''}" id="sdot-${i}" title="${s.label}"></div>`).join('');
+}
+
+function renderStep() {
+  const c = CASES[currentCase];
+  const s = c.steps[currentStep];
+  answered = false;
+  document.getElementById('next-btn').disabled = true;
+  document.getElementById('fc-explanation').classList.remove('show');
+  const numEl = document.getElementById('fc-num');
+  numEl.textContent = currentStep + 1;
+  numEl.style.background = c.color + '20';
+  numEl.style.color = c.color;
+  document.getElementById('fc-label').textContent = s.label;
+  document.getElementById('fc-question').textContent = s.question;
+  document.getElementById('fc-explanation').textContent = s.explanation;
+  const opts = document.getElementById('fc-options');
+  opts.innerHTML = s.options.map((o,i) => `<button class="fc-option" onclick="answerStep(${i})">${o}</button>`).join('');
+  buildStepsProgress();
+}
+
+function answerStep(chosen) {
+  if(answered) return;
+  answered = true;
+  const s = CASES[currentCase].steps[currentStep];
+  const btns = document.querySelectorAll('.fc-option');
+  btns.forEach((b,i) => {
+    b.disabled = true;
+    if(i === s.correct) b.classList.add('correct');
+    else if(i === chosen) b.classList.add('wrong');
+  });
+  if(chosen === s.correct) score++;
+  document.getElementById('fc-explanation').classList.add('show');
+  document.getElementById('next-btn').disabled = false;
+}
+
+function nextStep() {
+  if(!answered) return;
+  if(currentStep < CASES[currentCase].steps.length - 1) {
+    currentStep++;
+    renderStep();
+  } else {
+    showSummary();
+  }
+}
+
+function prevStep() {
+  if(currentStep > 0) { currentStep--; renderStep(); }
+}
+
+function showSummary() {
+  document.getElementById('main-flashcard').style.display = 'none';
+  const sum = document.getElementById('summary-card');
+  sum.classList.add('show');
+  document.getElementById('summary-score').textContent = `${score}/10`;
+  const c = CASES[currentCase];
+  const stepsEl = document.getElementById('summary-steps');
+  stepsEl.innerHTML = c.steps.map((s,i) => `
+    <div class="summary-step">
+      <div class="ss-num">${i+1}</div>
+      <div class="ss-content"><p>${s.label}</p><span>${s.explanation.substring(0,80)}...</span></div>
+    </div>`).join('');
+  document.getElementById('fc-nav').style.display = 'none';
+}
+
+function restartCase() {
+  document.getElementById('flashcard-wrapper').classList.remove('show');
+  document.getElementById('fc-nav').style.display = 'flex';
+  document.querySelectorAll('.case-card').forEach(c => c.classList.remove('selected'));
+  currentCase = -1;
+}
+
+function exitCase() {
+  document.getElementById('flashcard-wrapper').classList.remove('show');
+  document.getElementById('fc-nav').style.display = 'flex';
+  document.querySelectorAll('.case-card').forEach(c => c.classList.remove('selected'));
+  currentCase = -1;
+}
+
+// ===== GAMES =====
+function openGame(name) {
+  if(name === 'pearls') initPearls();
+  if(name === 'trigger') initTrigger();
+  if(name === 'quiz') initQuiz();
+  if(name === 'concept') initConcept();
+  document.getElementById('modal-' + name).classList.add('show');
+}
+
+function closeModal(name) {
+  document.getElementById('modal-' + name).classList.remove('show');
+  if(name === 'quiz' && quizTimer) { clearInterval(quizTimer); quizTimer = null; }
+}
+
+// ===== GAME 1: DIAGNOSTIC PEARLS (RIDDLE MODE) =====
+let pearlScore = 0;
+let pearlIdx = 0;
+let pearlAnswered = false;
+
+function initPearls() {
+  pearlScore = 0;
+  pearlIdx = 0;
+  renderPearl();
+}
+
+function renderPearl() {
+  pearlAnswered = false;
+  const p = PEARLS[pearlIdx];
+  const c = document.getElementById('pearls-container');
+  c.innerHTML = `
+    <div class="pearl-score-bar">
+      <span style="font-size:13px;font-weight:700;color:var(--purple)">Clue ${pearlIdx+1} of ${PEARLS.length}</span>
+      <div><span class="pearl-score-num" id="pearl-score">${pearlScore}</span><span style="font-size:13px;color:var(--text-muted)">/${PEARLS.length}</span></div>
+    </div>
+    <div class="pearl-riddle-wrap">
+      <div class="riddle-card" id="riddle-0">
+        <div class="riddle-top">
+          <div class="riddle-clue-label">🔍 Guess the Clinical Concept</div>
+          <div class="riddle-clue">${p.clue}</div>
+        </div>
+        <div class="riddle-options" id="riddle-opts-0">
+          ${p.options.map((o,j) => `<button class="riddle-opt" onclick="answerPearl(${j})">${o}</button>`).join('')}
+        </div>
+        <div class="riddle-reveal" id="riddle-reveal-0">
+          <strong style="color:var(--teal)">✓ ${p.answer}</strong><br><br>${p.detail}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-primary" id="pearl-next-btn" onclick="nextPearl()" style="display:none">${pearlIdx < PEARLS.length-1 ? 'Next Pearl →' : 'See Results'}</button>
+    </div>`;
+}
+
+function answerPearl(chosen) {
+  if (pearlAnswered) return;
+  pearlAnswered = true;
+  const p = PEARLS[pearlIdx];
+  const card = document.getElementById('riddle-0');
+  const opts = document.querySelectorAll('#riddle-opts-0 .riddle-opt');
+  opts.forEach((b,j) => {
+    b.disabled = true;
+    if(j === p.correct) b.classList.add('r-correct');
+    else if(j === chosen) b.classList.add('r-wrong');
+  });
+  if(chosen === p.correct) {
+    pearlScore++;
+    document.getElementById('pearl-score').textContent = pearlScore;
+    card.classList.add('solved');
+  } else {
+    card.classList.add('wrong-shake');
+    setTimeout(() => card.classList.remove('wrong-shake'), 400);
+  }
+  document.getElementById('riddle-reveal-0').classList.add('show');
+  document.getElementById('pearl-next-btn').style.display = 'inline-block';
+}
+
+function nextPearl() {
+  if (pearlIdx < PEARLS.length - 1) {
+    pearlIdx++;
+    renderPearl();
+  } else {
+    const pct = Math.round(pearlScore / PEARLS.length * 100);
+    const msg = pct >= 80 ? '🌟 Excellent!' : pct >= 50 ? '👍 Good effort!' : '📚 Keep practicing!';
+    document.getElementById('pearls-container').innerHTML = `
+      <div style="text-align:center;padding:60px 20px">
+        <div style="font-size:88px;font-weight:800;color:var(--purple);font-family:'Poppins',sans-serif;line-height:1">${pearlScore}<span style="font-size:32px;color:var(--text-muted)">/${PEARLS.length}</span></div>
+        <div style="font-size:18px;font-weight:700;margin:16px 0 28px">${msg}</div>
+        <button class="btn btn-primary" style="padding:14px 36px;font-size:16px" onclick="initPearls()">🔄 Play Again</button>
+      </div>`;
+  }
+}
+
+// ===== GAME 2: DECISION TRIGGER (IMPROVED) =====
+function initTrigger() { triggerIdx = 0; renderTrigger(); }
+
+function renderTrigger() {
+  const t = TRIGGERS[triggerIdx];
+  const progress = TRIGGERS.map((_,i) => `<div class="dt-prog-dot ${i<triggerIdx?'dt-done':i===triggerIdx?'dt-active':''}"></div>`).join('');
+  document.getElementById('trigger-container').innerHTML = `
+    <div class="dt-progress">${progress}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span style="font-size:12px;font-weight:700;color:var(--text-muted)">Scenario ${triggerIdx+1} of ${TRIGGERS.length}</span>
+      <button class="btn btn-secondary" onclick="nextTrigger()" style="padding:6px 14px;font-size:12px">Next →</button>
+    </div>
+    <div class="dt-scenario">${t.scenario}</div>
+    <div class="dt-steps">
+      ${t.steps.map((s,i) => `
+        <div class="dt-step-row">
+          <span class="dt-step-badge" style="background:${s.color};color:${s.textColor}">${s.label}</span>
+          <input class="dt-step-input" id="dt-inp-${i}" placeholder="${s.placeholder}" oninput="this.classList.toggle('dt-filled',this.value.length>0)">
+        </div>`).join('')}
+    </div>
+    <button class="btn btn-primary" onclick="revealTrigger()" style="width:100%;margin-bottom:12px">🔍 Reveal Expert Pathway</button>
+    <div class="dt-reveal" id="dt-reveal">
+      <div class="dt-reveal-header">✅ Expert Clinical Reasoning</div>
+      <div class="dt-reveal-body">
+        ${t.steps.map((s,i) => `
+          <div class="dt-reveal-step">
+            <span class="dt-reveal-badge" style="background:${s.color};color:${s.textColor}">${s.label}</span>
+            <span>${t.answers[i]}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function revealTrigger() { document.getElementById('dt-reveal').classList.add('show'); }
+function nextTrigger() { triggerIdx = (triggerIdx+1) % TRIGGERS.length; renderTrigger(); }
+
+// ===== GAME 3: QUICK QUIZ (IMPROVED) =====
+let quizStreak = 0;
+let quizLifelines = { fifty: true, hint: true };
+let quizAnswered = false;
+
+function initQuiz() {
+  quizIdx = 0; quizScore = 0; quizStreak = 0;
+  quizLifelines = { fifty: true, hint: true };
+  renderQuizQ();
+}
+
+function renderQuizQ() {
+  if(quizIdx >= QUIZ_QS.length) { showQuizResult(); return; }
+  quizAnswered = false;
+  quizTimeLeft = 15;
+  const q = QUIZ_QS[quizIdx];
+  const letters = ['A','B','C','D'];
+  document.getElementById('quiz-container').innerHTML = `
+    <div class="quiz-header">
+      <span style="font-size:13px;font-weight:700;color:var(--text-muted)">Q ${quizIdx+1} / ${QUIZ_QS.length}</span>
+      <div class="quiz-streak">${quizStreak >= 2 ? '🔥 ' + quizStreak + ' streak!' : ''}</div>
+      <span style="font-size:13px;font-weight:700;color:var(--teal)">Score: ${quizScore}</span>
+    </div>
+    <div class="quiz-timer">
+      <span style="font-size:12px;font-weight:700;color:var(--text-muted)" id="tlabel">15s</span>
+      <div class="timer-bar"><div class="timer-fill" id="tfill" style="width:100%;background:var(--teal)"></div></div>
+    </div>
+    <div class="quiz-lifelines">
+      <button class="lifeline-btn" id="ll-fifty" onclick="useFiftyFifty()" ${!quizLifelines.fifty?'disabled':''}>🎲 50/50</button>
+      <button class="lifeline-btn" id="ll-hint" onclick="useHintLifeline()" ${!quizLifelines.hint?'disabled':''}>&#128161; Hint</button>
+    </div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-options" id="quiz-opts">
+      ${q.opts.map((o,i) => `<button class="quiz-opt" id="qopt-${i}" onclick="answerQuiz(${i})"><span class="quiz-opt-letter">${letters[i]}</span>${o}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback-bar" id="qfb"></div>`;
+  if(quizTimer) clearInterval(quizTimer);
+  quizTimer = setInterval(() => {
+    quizTimeLeft--;
+    const fill = document.getElementById('tfill');
+    const lbl = document.getElementById('tlabel');
+    if(!fill) { clearInterval(quizTimer); return; }
+    const pct = quizTimeLeft/15*100;
+    fill.style.width = pct + '%';
+    fill.style.background = pct > 50 ? 'var(--teal)' : pct > 25 ? 'var(--amber)' : 'var(--coral)';
+    lbl.textContent = quizTimeLeft + 's';
+    if(quizTimeLeft <= 0) { clearInterval(quizTimer); autoNextQuiz(); }
+  }, 1000);
+}
+
+function answerQuiz(chosen) {
+  if(quizAnswered) return;
+  quizAnswered = true;
+  clearInterval(quizTimer);
+  const q = QUIZ_QS[quizIdx];
+  const btns = document.querySelectorAll('.quiz-opt');
+  btns.forEach((b,i) => {
+    b.disabled = true;
+    if(i===q.c) b.classList.add('qcorrect');
+    else if(i===chosen) b.classList.add('qwrong');
+  });
+  const fb = document.getElementById('qfb');
+  if(chosen === q.c) {
+    quizScore++; quizStreak++;
+    fb.className = 'quiz-feedback-bar show qfb-correct';
+    fb.innerHTML = `✓ Correct! ${quizStreak>=2?'🔥 '+quizStreak+' in a row!':''} &nbsp;<span style="font-weight:400">${q.exp}</span>`;
+  } else {
+    quizStreak = 0;
+    fb.className = 'quiz-feedback-bar show qfb-wrong';
+    fb.innerHTML = `✗ Not quite. &nbsp;<span style="font-weight:400">${q.exp}</span>`;
+  }
+  setTimeout(() => { quizIdx++; renderQuizQ(); }, 2000);
+}
+
+function autoNextQuiz() { quizAnswered = true; quizStreak = 0; quizIdx++; renderQuizQ(); }
+
+function useFiftyFifty() {
+  if(!quizLifelines.fifty || quizAnswered) return;
+  quizLifelines.fifty = false;
+  document.getElementById('ll-fifty').disabled = true;
+  const q = QUIZ_QS[quizIdx];
+  let removed = 0;
+  for(let i = 0; i < q.opts.length && removed < 2; i++) {
+    if(i !== q.c) { document.getElementById(`qopt-${i}`).classList.add('qhidden'); removed++; }
+  }
+}
+
+function useHintLifeline() {
+  if(!quizLifelines.hint || quizAnswered) return;
+  quizLifelines.hint = false;
+  document.getElementById('ll-hint').disabled = true;
+  const q = QUIZ_QS[quizIdx];
+  const fb = document.getElementById('qfb');
+  fb.className = 'quiz-feedback-bar show';
+  fb.style.background = 'var(--amber-light)';
+  fb.style.color = '#854F0B';
+  fb.innerHTML = `💡 Hint: ${q.exp}`;
+}
+
+function showQuizResult() {
+  if(quizTimer) clearInterval(quizTimer);
+  const pct = Math.round(quizScore/QUIZ_QS.length*100);
+  const msg = pct>=90?'🌟 Outstanding! Ward-ready!':pct>=70?'👍 Great work! Keep it up!':pct>=50?'📚 Good effort — review missed topics':'Keep practicing — you\'ll get there!';
+  const color = pct>=70?'var(--teal)':pct>=50?'var(--amber)':'var(--coral)';
+  document.getElementById('quiz-container').innerHTML = `
+    <div class="quiz-result-card">
+      <div class="quiz-result-score" style="color:${color}">${quizScore}<span style="font-size:32px;color:var(--text-muted)">/${QUIZ_QS.length}</span></div>
+      <div class="quiz-result-label" style="font-size:16px;margin:10px 0 6px">${pct}% accuracy</div>
+      <div class="quiz-result-msg" style="font-size:18px;margin-bottom:32px">${msg}</div>
+      <button class="btn btn-primary" onclick="initQuiz()" style="width:100%;padding:16px;font-size:16px;margin-bottom:12px">🔄 Play Again</button>
+    </div>`;
+}
+
+// ===== GAME 4: MINI CONCEPT POPUP (IMPROVED) =====
+let conceptIdx = 0;
+let conceptRevealed = false;
+
+function initConcept() {
+  conceptIdx = 0;
+  renderConcept();
+}
+
+function renderConcept() {
+  conceptRevealed = false;
+  const con = CONCEPTS[conceptIdx];
+  const target = document.getElementById('concept-container');
+  target.innerHTML = `
+    <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <span style="font-size:13px;font-weight:700;color:var(--text-muted)">Concept ${conceptIdx+1} of ${CONCEPTS.length}</span>
+    </div>
+    <div class="concept-card open" style="background:${con.color};grid-column:1/-1">
+      <div class="concept-card-header">
+        <div class="concept-icon" style="background:${con.iconBg}">${con.icon}</div>
+        <div>
+          <div class="concept-card-title" style="color:${con.textColor}">${con.title}</div>
+          <div class="concept-card-hint" style="color:${con.textColor}90">${con.hint}</div>
+        </div>
+      </div>
+      <div class="concept-card-body" style="display:block">
+        ${con.body}
+        <div class="concept-tag-row">
+          ${con.tags.map(t => `<span class="concept-mini-tag" style="background:${con.textColor}20;color:${con.textColor}">${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div style="grid-column:1/-1;display:flex;justify-content:space-between;margin-top:16px">
+      <button class="btn btn-secondary" onclick="prevConcept()" ${conceptIdx===0?'disabled':''}>← Prev</button>
+      <button class="btn btn-primary" onclick="nextConcept()">${conceptIdx < CONCEPTS.length-1 ? 'Next →' : 'Finish'}</button>
+    </div>`;
+}
+
+function nextConcept() {
+  if (conceptIdx < CONCEPTS.length - 1) { conceptIdx++; renderConcept(); }
+  else { initConcept(); }
+}
+
+function prevConcept() {
+  if (conceptIdx > 0) { conceptIdx--; renderConcept(); }
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.game-modal').forEach(m => {
+  m.addEventListener('click', (e) => { if(e.target===m) m.classList.remove('show'); });
+});
+
+// ===== LEARNING ENGINE UI =====
+function saveApiKey() {
+  const key = document.getElementById('le-api-input').value.trim();
+  if (!key) return;
+  GROQ_API_KEY = key;
+  document.getElementById('le-api-banner').style.display = 'none';
+  document.getElementById('le-api-input').value = '';
+}
+
+function initLearningEngine() {
+  const grid = document.getElementById('le-cases-grid');
+  grid.innerHTML = LE_CASES.map((c, i) => {
+    const diffClass = `diff-${c.difficulty.toLowerCase()}`;
+    return `
+    <div class="le-case-card" onclick="openLearningCase(${i})" style="--case-color:${c.color}">
+      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:${c.color};border-radius:16px 16px 0 0"></div>
+      <div class="le-card-header">
+        <div class="le-emoji">${c.emoji}</div>
+        <span class="le-diff-badge ${diffClass}">${c.difficulty}</span>
+      </div>
+      <h3>${c.title}</h3>
+      <p>${c.scenario.substring(0, 100)}...</p>
+      <div class="le-card-meta">
+        <span class="le-meta-pill">📂 ${c.category}</span>
+        <span class="le-meta-pill">⏱ ${c.timeEstimate}</span>
+        ${LE_STATE.performanceMap[c.id] ? `<span class="le-meta-pill" style="color:var(--teal)">✓ Attempted</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openLearningCase(idx) {
+  const c = LE_CASES[idx];
+  LE_STATE.currentCase = c;
+  LE_STATE.hintsUsed = 0;
+
+  // Populate scenario
+  document.getElementById('le-sc-emoji').textContent = c.emoji;
+  document.getElementById('le-sc-emoji').style.background = c.color + '20';
+  document.getElementById('le-sc-title').textContent = c.title;
+  document.getElementById('le-sc-meta').innerHTML = [
+    `<span class="le-diff-badge diff-${c.difficulty.toLowerCase()}">${c.difficulty}</span>`,
+    `<span class="le-meta-pill">📂 ${c.category}</span>`,
+    `<span class="le-meta-pill">⏱ ${c.timeEstimate}</span>`
+  ].join('');
+  document.getElementById('le-sc-body').textContent = c.scenario;
+  document.getElementById('le-sc-objective').innerHTML = `🎯 <strong>Your Task:</strong> ${c.objective}`;
+
+  // Reset panels
+  document.getElementById('le-answer-textarea').value = '';
+  document.getElementById('le-char-count').textContent = '0 words';
+  document.getElementById('le-hint-box').classList.remove('show');
+  document.getElementById('le-hint-btn').textContent = '💡 Hint';
+  document.getElementById('le-hint-btn').disabled = false;
+  document.getElementById('le-feedback-panel').classList.remove('show');
+  document.getElementById('le-expert-section').classList.remove('show');
+  document.getElementById('le-reinforcement').classList.remove('show');
+  document.getElementById('le-loading').classList.remove('show');
+  document.getElementById('le-answer-panel').style.display = 'block';
+  document.getElementById('le-expert-content').classList.remove('show');
+
+  document.getElementById('le-case-selector').style.display = 'none';
+  document.getElementById('le-workspace').classList.add('show');
+  document.getElementById('le-workspace').scrollIntoView({ behavior: 'smooth' });
+}
+
+function exitLearningCase() {
+  document.getElementById('le-workspace').classList.remove('show');
+  document.getElementById('le-case-selector').style.display = 'block';
+  LE_STATE.currentCase = null;
+  initLearningEngine();
+}
+
+function updateCharCount() {
+  const words = document.getElementById('le-answer-textarea').value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('le-char-count').textContent = `${words} word${words !== 1 ? 's' : ''}`;
+}
+
+function showHint() {
+  const c = LE_STATE.currentCase;
+  if (!c || LE_STATE.hintsUsed >= c.hints.length) return;
+  const hint = c.hints[LE_STATE.hintsUsed];
+  document.getElementById('le-hint-level').textContent = `Hint ${LE_STATE.hintsUsed + 1} of ${c.hints.length}`;
+  document.getElementById('le-hint-text').textContent = hint;
+  document.getElementById('le-hint-box').classList.add('show');
+  LE_STATE.hintsUsed++;
+  if (LE_STATE.hintsUsed >= c.hints.length) {
+    document.getElementById('le-hint-btn').textContent = '💡 No more hints';
+    document.getElementById('le-hint-btn').disabled = true;
+  }
+}
+
+async function submitAnswer() {
+  const answer = document.getElementById('le-answer-textarea').value.trim();
+  if (answer.length < 10) {
+    document.getElementById('le-answer-textarea').style.borderColor = 'var(--coral)';
+    setTimeout(() => document.getElementById('le-answer-textarea').style.borderColor = '', 1500);
+    return;
+  }
+
+  const c = LE_STATE.currentCase;
+  document.getElementById('le-answer-panel').style.display = 'none';
+  document.getElementById('le-loading').classList.add('show');
+
+  const result = await evaluateWithGroq(answer, c);
+
+  document.getElementById('le-loading').classList.remove('show');
+
+  // Track history
+  LE_STATE.feedbackHistory.push({ caseId: c.id, score: result.totalScore, tier: result.tier });
+  LE_STATE.sessionAnswers.push({ caseId: c.id, answer, result });
+  if (result.misconceptions?.length) trackMisconceptions(c.id, result.misconceptions);
+  updatePerformanceMap(c.id);
+
+  renderFeedback(result, c);
+}
+
+function renderFeedback(result, c) {
+  const panel = document.getElementById('le-feedback-panel');
+
+  // Tier banner
+  const tierConfig = {
+    strong: { icon: '🌟', title: 'Strong Answer!', color: 'tier-strong', scoreColor: 'var(--teal)', subtitle: 'Excellent reasoning and concept coverage.' },
+    partial: { icon: '📈', title: 'Partial Answer', color: 'tier-partial', scoreColor: '#854F0B', subtitle: 'Good foundation — some key concepts need development.' },
+    weak: { icon: '🔍', title: 'Keep Building', color: 'tier-weak', scoreColor: 'var(--coral)', subtitle: 'Focus on root cause identification and mechanism.' }
+  };
+  const tc = tierConfig[result.tier];
+  const banner = document.getElementById('le-tier-banner');
+  banner.className = `le-tier-banner ${tc.color}`;
+  document.getElementById('le-tier-icon').textContent = tc.icon;
+  document.getElementById('le-tier-title').textContent = tc.title;
+  document.getElementById('le-tier-subtitle').textContent = tc.subtitle;
+  const scoreEl = document.getElementById('le-total-score');
+  scoreEl.textContent = result.totalScore;
+  scoreEl.style.color = tc.scoreColor;
+
+  // Score breakdown
+  const scoreItems = [
+    { label: 'Concept Match', val: result.scores.conceptMatch, max: 30 },
+    { label: 'Reasoning', val: result.scores.reasoning, max: 25 },
+    { label: 'Completeness', val: result.scores.missingCritical, max: 20 },
+    { label: 'Depth', val: result.scores.explanationDepth, max: 15 },
+    { label: 'Terminology', val: result.scores.terminologyAccuracy, max: 10 }
+  ];
+  document.getElementById('le-score-grid').innerHTML = scoreItems.map(s => {
+    const pct = Math.round((s.val / s.max) * 100);
+    const color = pct >= 70 ? 'var(--teal)' : pct >= 40 ? 'var(--amber)' : 'var(--coral)';
+    return `<div class="le-score-item">
+      <div class="le-score-val" style="color:${color}">${s.val}<span style="font-size:12px;color:var(--text-muted)">/${s.max}</span></div>
+      <div class="le-score-lbl">${s.label}</div>
+    </div>`;
+  }).join('');
+
+  // Concept tags
+  const correctSection = document.getElementById('le-correct-section');
+  const missingSection = document.getElementById('le-missing-section');
+  if (result.correctConcepts?.length) {
+    document.getElementById('le-correct-tags').innerHTML = result.correctConcepts.map(t => `<span class="le-concept-tag tag-correct">✓ ${t}</span>`).join('');
+    correctSection.style.display = 'block';
+  } else { correctSection.style.display = 'none'; }
+
+  if (result.missingConcepts?.length) {
+    document.getElementById('le-missing-tags').innerHTML = result.missingConcepts.map(t => `<span class="le-concept-tag tag-missing">○ ${t}</span>`).join('');
+    missingSection.style.display = 'block';
+  } else { missingSection.style.display = 'none'; }
+
+  // Text feedback
+  document.getElementById('le-feedback-msg').textContent = result.feedbackMessage || '';
+  const corrEl = document.getElementById('le-correction-section');
+  if (result.correctionGuidance && result.tier !== 'strong') {
+    document.getElementById('le-correction-msg').textContent = result.correctionGuidance;
+    corrEl.style.display = 'block';
+  } else { corrEl.style.display = 'none'; }
+  document.getElementById('le-next-direction').textContent = result.nextThinkingDirection || '';
+
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function skipAnswer() {
+  const c = LE_STATE.currentCase;
+  document.getElementById('le-expert-answer-text').textContent = c.expertAnswer;
+  document.getElementById('le-answer-panel').style.display = 'none';
+  document.getElementById('le-hint-box').classList.remove('show');
+
+  const panel = document.getElementById('le-feedback-panel');
+  const banner = document.getElementById('le-tier-banner');
+  banner.className = 'le-tier-banner tier-partial';
+  document.getElementById('le-tier-icon').textContent = '⏭️';
+  document.getElementById('le-tier-title').textContent = 'Question Skipped';
+  document.getElementById('le-tier-subtitle').textContent = 'No worries — review the expert answer and come back to try again.';
+  document.getElementById('le-total-score').textContent = '—';
+  document.getElementById('le-total-score').style.color = 'var(--text-muted)';
+  document.getElementById('le-score-grid').innerHTML = '';
+  document.getElementById('le-correct-section').style.display = 'none';
+  document.getElementById('le-missing-section').style.display = 'none';
+  document.getElementById('le-feedback-msg').textContent = 'You skipped this one. That is completely fine — read the expert answer below, understand the reasoning, then try it yourself.';
+  document.getElementById('le-correction-section').style.display = 'none';
+  document.getElementById('le-next-direction').textContent = c.hints[0];
+
+  // Replace action buttons — hide Try Again, show locked Next
+  const actionsEl = panel.querySelector('.le-feedback-actions');
+  panel.querySelector('.le-feedback-actions') && panel.querySelector('.le-feedback-actions').remove();
+  const actions = document.createElement('div');
+  actions.className = 'le-feedback-actions';
+  actions.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin-top:8px';
+  actions.innerHTML = `
+    <button class="btn btn-secondary" onclick="retryAnswer()" style="font-size:13px">↩ Try Instead</button>
+    <button class="btn btn-primary" onclick="showExpertAnswerThenUnlock()" style="font-size:13px">👁 View Expert Answer to Continue →</button>
+  `;
+  panel.appendChild(actions);
+
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function showExpertAnswerThenUnlock() {
+  const c = LE_STATE.currentCase;
+  document.getElementById('le-expert-answer-text').textContent = c.expertAnswer;
+  document.getElementById('le-expert-section').classList.add('show');
+  document.getElementById('le-expert-content').classList.add('show');
+
+  // Reinforce
+  document.getElementById('le-takeaways').innerHTML = c.keyTakeaways.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('le-mistakes').innerHTML = c.commonMistakes.map(m => `<li>${m}</li>`).join('');
+  document.getElementById('le-pattern').innerHTML = `<strong>🔁 Pattern Recognition:</strong> ${c.patternRecognition}`;
+  const recs = getRecommendedCases(c.id);
+  document.getElementById('le-recommended').innerHTML = recs.map(r => {
+    const idx = LE_CASES.findIndex(lc => lc.id === r.id);
+    return `<div class="le-rec-card" onclick="openLearningCase(${idx})">${r.emoji} ${r.title}</div>`;
+  }).join('');
+  document.getElementById('le-reinforcement').classList.add('show');
+
+  // Replace the locked button with unlocked Next Case button
+  const actions = document.querySelector('.le-feedback-actions');
+  if (actions) {
+    actions.innerHTML = `
+      <button class="btn btn-secondary" onclick="retryAnswer()" style="font-size:13px">↩ Try This Case</button>
+      <button class="btn btn-primary" onclick="exitLearningCase()" style="font-size:13px">Next Case →</button>
+    `;
+  }
+  document.getElementById('le-expert-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function retryAnswer() {
+  document.getElementById('le-feedback-panel').classList.remove('show');
+  document.getElementById('le-expert-section').classList.remove('show');
+  document.getElementById('le-reinforcement').classList.remove('show');
+  document.getElementById('le-answer-textarea').value = '';
+  document.getElementById('le-char-count').textContent = '0 words';
+  document.getElementById('le-hint-box').classList.remove('show');
+  LE_STATE.hintsUsed = 0;
+  document.getElementById('le-hint-btn').textContent = '💡 Hint';
+  document.getElementById('le-hint-btn').disabled = false;
+  document.getElementById('le-answer-panel').style.display = 'block';
+  document.getElementById('le-answer-textarea').focus();
+}
+
+function showExpertAnswer() {
+  const c = LE_STATE.currentCase;
+  document.getElementById('le-expert-answer-text').textContent = c.expertAnswer;
+  document.getElementById('le-expert-section').classList.add('show');
+
+  // Reinforcement
+  document.getElementById('le-takeaways').innerHTML = c.keyTakeaways.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('le-mistakes').innerHTML = c.commonMistakes.map(m => `<li>${m}</li>`).join('');
+  document.getElementById('le-pattern').innerHTML = `<strong>🔁 Pattern Recognition:</strong> ${c.patternRecognition}`;
+
+  const recs = getRecommendedCases(c.id);
+  document.getElementById('le-recommended').innerHTML = recs.map((r, i) => {
+    const idx = LE_CASES.findIndex(lc => lc.id === r.id);
+    return `<div class="le-rec-card" onclick="openLearningCase(${idx})">${r.emoji} ${r.title}</div>`;
+  }).join('');
+
+  document.getElementById('le-reinforcement').classList.add('show');
+  document.getElementById('le-expert-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function toggleExpertContent() {
+  document.getElementById('le-expert-content').classList.toggle('show');
+}
+
+// Init on section open — patch showSection
+const _origShowSection = showSection;
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  currentSection = name;
+  if (name === 'learning') initLearningEngine();
+}
+</script>
+</body>
+</html>
